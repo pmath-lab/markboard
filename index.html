@@ -699,33 +699,165 @@
         { name: '蕭亦駿', score: 0 }, { name: '邱洛玟', score: 10 }, { name: '郭俊熙', score: 3 }, { name: '徐雅琳', score: 3 }, { name: '王梓同', score: 1 }, { name: '姚澄晞', score: 4 }
       ];
 
+      const MAX_POKEMON_ID = 1025;
+
+      const TYPE_STYLES = {
+        fire:     { type: 'fire',     vfx: 'fire',   label: '火系',   move: '噴射火焰', color: '#f97316', core: '#fef08a', glow: '#dc2626', icon: '🔥' },
+        water:    { type: 'water',    vfx: 'water',  label: '水系',   move: '高壓水炮', color: '#38bdf8', core: '#e0f2fe', glow: '#0284c7', icon: '💧' },
+        grass:    { type: 'grass',    vfx: 'grass',  label: '草系',   move: '飛葉快刀', color: '#4ade80', core: '#dcfce7', glow: '#16a34a', icon: '🍃' },
+        electric: { type: 'electric', vfx: 'elec',   label: '電系',   move: '十萬伏特', color: '#facc15', core: '#ffffff', glow: '#eab308', icon: '⚡' },
+        ice:      { type: 'ice',      vfx: 'water',  label: '冰系',   move: '急凍光線', color: '#67e8f9', core: '#ecfeff', glow: '#06b6d4', icon: '❄️' },
+        fighting: { type: 'fighting', vfx: 'fire',   label: '格鬥系', move: '波導彈',   color: '#ef4444', core: '#fee2e2', glow: '#b91c1c', icon: '🥊' },
+        poison:   { type: 'poison',   vfx: 'dragon', label: '毒系',   move: '污泥炸彈', color: '#a855f7', core: '#f3e8ff', glow: '#7e22ce', icon: '☠️' },
+        ground:   { type: 'ground',   vfx: 'fire',   label: '地面系', move: '地震波',   color: '#d97706', core: '#fef3c7', glow: '#92400e', icon: '🏜️' },
+        flying:   { type: 'flying',   vfx: 'grass',  label: '飛行系', move: '空氣斬',   color: '#93c5fd', core: '#eff6ff', glow: '#3b82f6', icon: '🌪️' },
+        psychic:  { type: 'psychic',  vfx: 'dragon', label: '超能系', move: '精神強念', color: '#f472b6', core: '#fce7f3', glow: '#db2777', icon: '🔮' },
+        bug:      { type: 'bug',      vfx: 'grass',  label: '蟲系',   move: '蟲鳴',     color: '#a3e635', core: '#ecfccb', glow: '#65a30d', icon: '🪲' },
+        rock:     { type: 'rock',     vfx: 'fire',   label: '岩石系', move: '尖石攻擊', color: '#a8a29e', core: '#f5f5f4', glow: '#57534e', icon: '🪨' },
+        ghost:    { type: 'ghost',    vfx: 'dragon', label: '幽靈系', move: '暗影球',   color: '#818cf8', core: '#e0e7ff', glow: '#4338ca', icon: '👻' },
+        dragon:   { type: 'dragon',   vfx: 'dragon', label: '龍系',   move: '龍之波動', color: '#c084fc', core: '#f3e8ff', glow: '#7e22ce', icon: '🐉' },
+        dark:     { type: 'dark',     vfx: 'dragon', label: '惡系',   move: '惡之波動', color: '#64748b', core: '#e2e8f0', glow: '#1e293b', icon: '🌙' },
+        steel:    { type: 'steel',    vfx: 'elec',   label: '鋼系',   move: '加農光炮', color: '#cbd5e1', core: '#ffffff', glow: '#475569', icon: '⚙️' },
+        fairy:    { type: 'fairy',    vfx: 'dragon', label: '妖精系', move: '月亮之力', color: '#f9a8d4', core: '#fdf2f8', glow: '#ec4899', icon: '✨' },
+        normal:   { type: 'normal',   vfx: 'elec',   label: '一般系', move: '破壞光線', color: '#e2e8f0', core: '#ffffff', glow: '#94a3b8', icon: '💥' }
+      };
+
       const POKEMON_LINES = [
-        [{ id: 1, name: '妙蛙種子', emoji: '🌱' }, { id: 2, name: '妙蛙草', emoji: '🌿' }, { id: 3, name: '妙蛙花', emoji: '🌺' }],
-        [{ id: 4, name: '小火龍', emoji: '🔥' }, { id: 5, name: '火恐龍', emoji: '🔥' }, { id: 6, name: '噴火龍', emoji: '🐉' }],
-        [{ id: 7, name: '傑尼龜', emoji: '💧' }, { id: 8, name: '卡咪龜', emoji: '💧' }, { id: 9, name: '水箭龜', emoji: '🐢' }],
-        [{ id: 172, name: '皮丘', emoji: '⚡' }, { id: 25, name: '皮卡丘', emoji: '⚡' }, { id: 26, name: '雷丘', emoji: '⚡' }],
-        [{ id: 147, name: '迷你龍', emoji: '🐲' }, { id: 148, name: '哈克龍', emoji: '🐲' }, { id: 149, name: '快龍', emoji: '🐉' }],
-        [{ id: 155, name: '火球鼠', emoji: '🔥' }, { id: 156, name: '火岩鼠', emoji: '🔥' }, { id: 157, name: '火爆獸', emoji: '🌋' }],
-        [{ id: 158, name: '小鋸鱷', emoji: '💧' }, { id: 159, name: '藍鱷', emoji: '💧' }, { id: 160, name: '大力鱷', emoji: '🐊' }],
-        [{ id: 252, name: '木守宮', emoji: '🍃' }, { id: 253, name: '森林蜥蜴', emoji: '🌿' }, { id: 254, name: '蜥蜴王', emoji: '🌳' }],
-        [{ id: 255, name: '火稚雞', emoji: '🐥' }, { id: 256, name: '力壯雞', emoji: '🔥' }, { id: 257, name: '火焰雞', emoji: '🦅' }],
-        [{ id: 258, name: '水躍魚', emoji: '🐟' }, { id: 259, name: '沼躍魚', emoji: '💧' }, { id: 260, name: '巨沼怪', emoji: '🌊' }],
-        [{ id: 443, name: '圓陸鯊', emoji: '🦈' }, { id: 444, name: '尖牙陸鯊', emoji: '🦈' }, { id: 445, name: '烈咬陸鯊', emoji: '🐉' }],
-        [{ id: 393, name: '波加曼', emoji: '🐧' }, { id: 394, name: '波皇子', emoji: '🐧' }, { id: 395, name: '帝王拿波', emoji: '👑' }]
+        [{ id: 1, name: '妙蛙種子', type: 'grass' }, { id: 2, name: '妙蛙草', type: 'grass' }, { id: 3, name: '妙蛙花', type: 'grass' }],
+        [{ id: 4, name: '小火龍', type: 'fire' }, { id: 5, name: '火恐龍', type: 'fire' }, { id: 6, name: '噴火龍', type: 'fire' }],
+        [{ id: 7, name: '傑尼龜', type: 'water' }, { id: 8, name: '卡咪龜', type: 'water' }, { id: 9, name: '水箭龜', type: 'water' }],
+        [{ id: 172, name: '皮丘', type: 'electric' }, { id: 25, name: '皮卡丘', type: 'electric' }, { id: 26, name: '雷丘', type: 'electric' }],
+        [{ id: 147, name: '迷你龍', type: 'dragon' }, { id: 148, name: '哈克龍', type: 'dragon' }, { id: 149, name: '快龍', type: 'dragon' }],
+        [{ id: 92, name: '鬼斯', type: 'ghost' }, { id: 93, name: '鬼斯通', type: 'ghost' }, { id: 94, name: '耿鬼', type: 'ghost' }],
+        [{ id: 63, name: '凱西', type: 'psychic' }, { id: 64, name: '勇基拉', type: 'psychic' }, { id: 65, name: '胡地', type: 'psychic' }],
+        [{ id: 66, name: '腕力', type: 'fighting' }, { id: 67, name: '豪力', type: 'fighting' }, { id: 68, name: '怪力', type: 'fighting' }],
+        [{ id: 133, name: '伊布', type: 'normal' }, { id: 197, name: '月亮伊布', type: 'dark' }],
+        [{ id: 133, name: '伊布', type: 'normal' }, { id: 700, name: '仙子伊布', type: 'fairy' }],
+        [{ id: 155, name: '火球鼠', type: 'fire' }, { id: 156, name: '火岩鼠', type: 'fire' }, { id: 157, name: '火爆獸', type: 'fire' }],
+        [{ id: 158, name: '小鋸鱷', type: 'water' }, { id: 159, name: '藍鱷', type: 'water' }, { id: 160, name: '大力鱷', type: 'water' }],
+        [{ id: 246, name: '幼基拉斯', type: 'rock' }, { id: 247, name: '沙基拉斯', type: 'rock' }, { id: 248, name: '班基拉斯', type: 'rock' }],
+        [{ id: 252, name: '木守宮', type: 'grass' }, { id: 253, name: '森林蜥蜴', type: 'grass' }, { id: 254, name: '蜥蜴王', type: 'grass' }],
+        [{ id: 255, name: '火稚雞', type: 'fire' }, { id: 256, name: '力壯雞', type: 'fire' }, { id: 257, name: '火焰雞', type: 'fire' }],
+        [{ id: 258, name: '水躍魚', type: 'water' }, { id: 259, name: '沼躍魚', type: 'water' }, { id: 260, name: '巨沼怪', type: 'water' }],
+        [{ id: 280, name: '拉魯拉絲', type: 'psychic' }, { id: 281, name: '奇魯莉安', type: 'psychic' }, { id: 282, name: '沙奈朵', type: 'fairy' }],
+        [{ id: 374, name: '鐵啞鈴', type: 'steel' }, { id: 375, name: '金屬怪', type: 'steel' }, { id: 376, name: '巨金怪', type: 'steel' }],
+        [{ id: 393, name: '波加曼', type: 'water' }, { id: 394, name: '波皇子', type: 'water' }, { id: 395, name: '帝王拿波', type: 'water' }],
+        [{ id: 443, name: '圓陸鯊', type: 'dragon' }, { id: 444, name: '尖牙陸鯊', type: 'dragon' }, { id: 445, name: '烈咬陸鯊', type: 'dragon' }],
+        [{ id: 447, name: '利歐路', type: 'fighting' }, { id: 448, name: '路卡利歐', type: 'fighting' }],
+        [{ id: 656, name: '呱呱泡蛙', type: 'water' }, { id: 657, name: '呱頭蛙', type: 'water' }, { id: 658, name: '甲賀忍蛙', type: 'water' }],
+        [{ id: 722, name: '木木梟', type: 'grass' }, { id: 723, name: '投羽梟', type: 'grass' }, { id: 724, name: '狙射樹梟', type: 'grass' }],
+        [{ id: 885, name: '多龍梅西亞', type: 'dragon' }, { id: 886, name: '多龍奇', type: 'dragon' }, { id: 887, name: '多龍巴魯托', type: 'dragon' }],
+        [{ id: 906, name: '新葉喵', type: 'grass' }, { id: 907, name: '蒂蕾喵', type: 'grass' }, { id: 908, name: '魔幻假面喵', type: 'grass' }],
+        [{ id: 909, name: '呆火鱷', type: 'fire' }, { id: 910, name: '炙燙鱷', type: 'fire' }, { id: 911, name: '骨紋巨聲鱷', type: 'fire' }],
+        [{ id: 912, name: '潤水鴨', type: 'water' }, { id: 913, name: '湧躍鴨', type: 'water' }, { id: 914, name: '狂歡浪舞鴨', type: 'water' }],
+        [{ id: 123, name: '飛天螳螂', type: 'bug' }, { id: 212, name: '巨鉗螳螂', type: 'steel' }],
+        [{ id: 361, name: '雪童子', type: 'ice' }, { id: 362, name: '冰鬼護', type: 'ice' }],
+        [{ id: 328, name: '大顎蟻', type: 'ground' }, { id: 329, name: '超音波幼蟲', type: 'ground' }, { id: 330, name: '沙漠蜻蜓', type: 'ground' }],
+        [{ id: 16, name: '波波', type: 'flying' }, { id: 17, name: '比比鳥', type: 'flying' }, { id: 18, name: '大比鳥', type: 'flying' }],
+        [{ id: 143, name: '卡比獸', type: 'normal' }],
+        [{ id: 150, name: '超夢', type: 'psychic' }],
+        [{ id: 384, name: '烈空坐', type: 'dragon' }]
       ];
 
+      let livePokeQueue = [];
+      let isRefillingPokeQueue = false;
+
+      function extractIdFromPokeApiUrl(url) {
+        const m = String(url || '').match(/\/(\d+)\/?$/);
+        return m ? parseInt(m[1], 10) : null;
+      }
+
+      async function fetchSpeciesMeta(id) {
+        const [spResp, pkResp] = await Promise.all([
+          fetch('https://pokeapi.co/api/v2/pokemon-species/' + id),
+          fetch('https://pokeapi.co/api/v2/pokemon/' + id)
+        ]);
+        if (!spResp.ok || !pkResp.ok) return null;
+        const sp = await spResp.json();
+        const pk = await pkResp.json();
+        const zhHant = (sp.names || []).find((n) => n.language && n.language.name === 'zh-Hant');
+        const zhHans = (sp.names || []).find((n) => n.language && n.language.name === 'zh-Hans');
+        const enName = (sp.names || []).find((n) => n.language && n.language.name === 'en');
+        const name = (zhHant && zhHant.name) || (zhHans && zhHans.name) || (enName && enName.name) || ('#' + id);
+        const primaryType = (pk.types && pk.types[0] && pk.types[0].type && pk.types[0].type.name) || 'normal';
+        return { id, name, type: primaryType, evoChainUrl: sp.evolution_chain && sp.evolution_chain.url };
+      }
+
+      async function fetchRandomFullLineFromPokeAPI() {
+        const randId = 1 + Math.floor(Math.random() * MAX_POKEMON_ID);
+        const seed = await fetchSpeciesMeta(randId);
+        if (!seed) return null;
+
+        if (!seed.evoChainUrl) {
+          return [{ id: seed.id, name: seed.name, type: seed.type }];
+        }
+        const evoResp = await fetch(seed.evoChainUrl);
+        if (!evoResp.ok) return [{ id: seed.id, name: seed.name, type: seed.type }];
+        const evoData = await evoResp.json();
+
+        const ids = [];
+        let node = evoData.chain;
+        while (node && node.species) {
+          const spId = extractIdFromPokeApiUrl(node.species.url);
+          if (spId && spId <= MAX_POKEMON_ID) ids.push(spId);
+          if (Array.isArray(node.evolves_to) && node.evolves_to.length > 0) {
+            node = node.evolves_to[Math.floor(Math.random() * node.evolves_to.length)];
+          } else {
+            break;
+          }
+        }
+        if (!ids.length) return [{ id: seed.id, name: seed.name, type: seed.type }];
+
+        const line = [];
+        for (const id of ids) {
+          if (id === seed.id) {
+            line.push({ id: seed.id, name: seed.name, type: seed.type });
+          } else {
+            const meta = await fetchSpeciesMeta(id);
+            if (meta) line.push({ id: meta.id, name: meta.name, type: meta.type });
+          }
+        }
+        return line.length ? line : null;
+      }
+
+      async function refillLivePokeQueue(targetCount) {
+        if (isRefillingPokeQueue) return;
+        isRefillingPokeQueue = true;
+        try {
+          const need = Math.max(0, (targetCount || 4) - livePokeQueue.length);
+          for (let i = 0; i < need; i++) {
+            try {
+              const line = await fetchRandomFullLineFromPokeAPI();
+              if (line && line.length) livePokeQueue.push(line);
+            } catch (e) {
+              break;
+            }
+          }
+        } finally {
+          isRefillingPokeQueue = false;
+        }
+      }
+
       const GAS_CODE_TEMPLATE = ["/**", " * 堂上表現計分板 (多班別 5x6 座位表・含精靈紀錄版) — Google Apps Script 後端 (Code.gs)", " *", " * 更新部署步驟（保持同一個 /exec 網址）：", " * 1. 開啟你的 Google Sheets >「擴充功能」>「Apps Script」", " * 2. 用以下程式碼完整覆蓋舊版並按儲存 (Ctrl+S)", " * 3. 右上角「部署」>「管理部署作業」> 撳鉛筆圖示編輯", " * 4. 版本揀「新版本」> 按「部署」即可完成更新（網址不變！）", " */", "", "var SHEET_STUDENTS = '個人總分數';", "var SHEET_SEATING = '5x6座位表';", "var SHEET_GROUPS = '小組總分數';", "", "function getPrefix_(className) {", "  var clean = String(className || '').trim().replace(/[\\\\\\/\\?\\*\\[\\]:]/g, '');", "  return clean ? (clean + '_') : '';", "}", "", "function doGet(e) {", "  try {", "    var ss = SpreadsheetApp.getActiveSpreadsheet();", "    var className = (e && e.parameter && e.parameter.className) ? e.parameter.className : '';", "    var prefix = getPrefix_(className);", "    var result = {", "      ok: true,", "      className: className,", "      seats: readSeatsFromSheet_(ss, prefix + SHEET_STUDENTS) || (prefix ? readSeatsFromSheet_(ss, SHEET_STUDENTS) : null),", "      groups: readGroupsFromSheet_(ss, prefix + SHEET_GROUPS) || (prefix ? readGroupsFromSheet_(ss, SHEET_GROUPS) : null),", "      loadedAt: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss')", "    };", "    return jsonResponse_(result);", "  } catch (err) {", "    return jsonResponse_({ ok: false, error: err.message });", "  }", "}", "", "function doPost(e) {", "  try {", "    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';", "    var data = JSON.parse(raw);", "    var ss = SpreadsheetApp.getActiveSpreadsheet();", "    var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');", "    var prefix = getPrefix_(data.className);", "", "    if (Array.isArray(data.seats)) {", "      writeStudentsSheet_(ss, prefix + SHEET_STUDENTS, data.seats, nowStr);", "      writeSeatingVisualSheet_(ss, prefix + SHEET_SEATING, data.seats, nowStr);", "    }", "", "    if (Array.isArray(data.groups)) {", "      writeGroupsSheet_(ss, prefix + SHEET_GROUPS, data.groups, nowStr);", "    }", "", "    SpreadsheetApp.flush();", "", "    return jsonResponse_({", "      ok: true,", "      className: data.className || '',", "      updatedAt: nowStr,", "      studentCount: Array.isArray(data.seats) ? data.seats.filter(function (s) { return s && s.name; }).length : 0", "    });", "  } catch (err) {", "    return jsonResponse_({ ok: false, error: err.message });", "  }", "}", "", "function getOrCreateSheet_(ss, name) {", "  var sheet = ss.getSheetByName(name);", "  if (!sheet) {", "    sheet = ss.insertSheet(name);", "  }", "  return sheet;", "}", "", "function writeStudentsSheet_(ss, sheetName, seats, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clearContents();", "", "  var rows = [[", "    '座位編號', '排(Row)', '直行(Col)', '學生姓名',", "    '目前可用分', '已吸印數', '累積總分',", "    '精靈名稱', '進化階段', '精靈資料', '最後更新'", "  ]];", "", "  for (var i = 0; i < seats.length; i++) {", "    var s = seats[i] || {};", "    var rowIdx = Math.floor(i / 6) + 1;", "    var colIdx = (i % 6) + 1;", "    var score = Number(s.score) || 0;", "    var stamps = Number(s.stamps) || 0;", "    var totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : score;", "    var pokeName = s.name ? (s.pokemonName || '精靈蛋') : '';", "    var pokeStage = s.name ? (s.pokemon && typeof s.pokemon.stage === 'number' ? s.pokemon.stage : 0) : '';", "    var pokeJson = (s.name && s.pokemon) ? JSON.stringify(s.pokemon) : '';", "", "    rows.push([", "      'R' + rowIdx + 'C' + colIdx,", "      rowIdx,", "      colIdx,", "      s.name || '',", "      score,", "      stamps,", "      totalScore,", "      pokeName,", "      pokeStage,", "      pokeJson,", "      nowStr", "    ]);", "  }", "", "  sheet.getRange(1, 1, rows.length, 11).setValues(rows);", "  sheet.getRange(1, 1, 1, 11).setFontWeight('bold').setBackground('#e2e8f0');", "  sheet.setFrozenRows(1);", "}", "", "function writeSeatingVisualSheet_(ss, sheetName, seats, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clear();", "", "  var headers = ['1', '2', '3', '4', '5', '6'];", "  sheet.getRange(1, 1, 1, 6).setValues([headers])", "    .setFontWeight('bold')", "    .setHorizontalAlignment('center')", "    .setBackground('#94a3b8')", "    .setFontColor('#ffffff');", "", "  for (var r = 0; r < 5; r++) {", "    var nameRow = [];", "    var scoreRow = [];", "    for (var c = 0; c < 6; c++) {", "      var idx = r * 6 + c;", "      var s = seats[idx] || {};", "      var score = Number(s.score) || 0;", "      var totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : score;", "      var pokeName = s.pokemonName || '精靈蛋';", "      nameRow.push(s.name || '');", "      scoreRow.push(s.name ? ('可用:' + score + ' | 總:' + totalScore + ' | ' + pokeName) : '');", "    }", "    var baseRow = 2 + r * 2;", "    sheet.getRange(baseRow, 1, 1, 6).setValues([nameRow])", "      .setFontWeight('bold')", "      .setHorizontalAlignment('center')", "      .setBackground('#f8fafc');", "    sheet.getRange(baseRow + 1, 1, 1, 6).setValues([scoreRow])", "      .setFontWeight('bold')", "      .setHorizontalAlignment('center')", "      .setFontColor('#15803d')", "      .setBackground('#dcfce7');", "  }", "", "  sheet.getRange(1, 1, 11, 6).setBorder(true, true, true, true, true, true);", "  sheet.getRange(13, 1).setValue('最後更新：' + nowStr).setFontColor('#64748b');", "}", "", "function writeGroupsSheet_(ss, sheetName, groups, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clearContents();", "", "  var rows = [['組別編號', '小組名稱', '總分數', '最後更新']];", "  for (var i = 0; i < groups.length; i++) {", "    var g = groups[i] || {};", "    rows.push([i + 1, g.name || ('第' + (i + 1) + '組'), Number(g.score) || 0, nowStr]);", "  }", "  sheet.getRange(1, 1, rows.length, 4).setValues(rows);", "  sheet.getRange(1, 1, 1, 4).setFontWeight('bold').setBackground('#e2e8f0');", "  sheet.setFrozenRows(1);", "}", "", "function readSeatsFromSheet_(ss, sheetName) {", "  var sheet = ss.getSheetByName(sheetName);", "  if (!sheet || sheet.getLastRow() < 2) return null;", "  var lastCol = Math.min(11, sheet.getLastColumn());", "  var values = sheet.getRange(2, 1, Math.min(30, sheet.getLastRow() - 1), lastCol).getValues();", "  var seats = [];", "  for (var i = 0; i < 30; i++) {", "    var row = values[i];", "    var score = row ? (Number(row[4]) || 0) : 0;", "    var stamps = (row && lastCol >= 6) ? (Number(row[5]) || 0) : 0;", "    var totalScore = (row && lastCol >= 7) ? (Number(row[6]) || 0) : score;", "    var pokemon = null;", "    if (row && lastCol >= 10 && row[9]) {", "      try {", "        pokemon = JSON.parse(String(row[9]));", "      } catch (e) {", "        pokemon = null;", "      }", "    }", "    seats.push({", "      id: 'seat_' + i,", "      name: row ? String(row[3] || '').trim() : '',", "      score: score,", "      stamps: stamps,", "      totalScore: totalScore,", "      pokemon: pokemon", "    });", "  }", "  return seats;", "}", "", "function readGroupsFromSheet_(ss, sheetName) {", "  var sheet = ss.getSheetByName(sheetName);", "  if (!sheet || sheet.getLastRow() < 2) return null;", "  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();", "  return values.map(function (row, idx) {", "    return {", "      id: 'g' + (idx + 1),", "      name: String(row[1] || ('第' + (idx + 1) + '組')).trim(),", "      score: Number(row[2]) || 0", "    };", "  });", "}", "", "function jsonResponse_(obj) {", "  return ContentService", "    .createTextOutput(JSON.stringify(obj))", "    .setMimeType(ContentService.MimeType.JSON);", "}"].join('\n');
+
+      function getPokemonLine(poke) {
+        if (poke && Array.isArray(poke.customLine) && poke.customLine.length > 0) {
+          return poke.customLine;
+        }
+        const idx = (poke && typeof poke.lineIdx === 'number') ? poke.lineIdx : 0;
+        return POKEMON_LINES[Math.abs(idx) % POKEMON_LINES.length];
+      }
 
       function createEggPokemon(seedIdx) {
         const lineIdx = typeof seedIdx === 'number'
           ? (seedIdx % POKEMON_LINES.length)
           : Math.floor(Math.random() * POKEMON_LINES.length);
-        return { lineIdx: lineIdx, stage: 0, stepsSinceEvo: 0, collected: [] };
+        return { lineIdx: lineIdx, stage: 0, stepsSinceEvo: 0, collected: [], customLine: null };
       }
 
       function ensurePokemon(seat, idx) {
         if (!seat.pokemon || typeof seat.pokemon.lineIdx !== 'number') {
-          seat.pokemon = createEggPokemon(idx !== undefined ? idx : Math.floor(Math.random() * 12));
+          seat.pokemon = createEggPokemon(idx !== undefined ? idx : Math.floor(Math.random() * POKEMON_LINES.length));
         }
         if (!Array.isArray(seat.pokemon.collected)) seat.pokemon.collected = [];
         return seat.pokemon;
@@ -747,19 +879,32 @@
         if (!poke || poke.stage === 0) {
           return `<div class="egg-idle flex items-center justify-center" ${delayStyle}>${getEggSvg(sizeClass)}</div>`;
         }
-        const line = POKEMON_LINES[poke.lineIdx % POKEMON_LINES.length];
-        const form = line[Math.min(poke.stage - 1, line.length - 1)];
+        const form = getPokemonForm(poke);
         const gifUrl = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/' + form.id + '.gif';
         const pngUrl = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + form.id + '.png';
-        return `<img src="${gifUrl}" alt="${escapeHtml(form.name)}" ${delayStyle} class="${sizeClass} poke-idle object-contain drop-shadow-xs select-none pointer-events-none" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${pngUrl}';}else{this.outerHTML='<span class=\\'text-2xl leading-none poke-idle\\'>${form.emoji}</span>';}" />`;
+        const homeUrl = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/' + form.id + '.png';
+        return `<img src="${gifUrl}" alt="${escapeHtml(form.name)}" ${delayStyle} class="${sizeClass} poke-idle object-contain drop-shadow-xs select-none pointer-events-none" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${pngUrl}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='${homeUrl}';}else{this.outerHTML='<span class=\'text-2xl leading-none poke-idle\'>${form.emoji}</span>';}" />`;
       }
 
       function getPokemonForm(poke) {
-        if (!poke || poke.stage === 0) return { name: '精靈蛋', stageLabel: '未孵化', emoji: '🥚' };
-        const line = POKEMON_LINES[poke.lineIdx % POKEMON_LINES.length];
-        const form = line[Math.min(poke.stage - 1, line.length - 1)];
-        const labels = ['初階形態', '一階進化', '最終進化'];
-        return { id: form.id, name: form.name, emoji: form.emoji, stageLabel: labels[Math.min(poke.stage - 1, 2)] };
+        if (!poke || poke.stage === 0) return { id: 0, name: '精靈蛋', type: 'normal', typeLabel: '蛋', stageLabel: '未孵化', emoji: '🥚', maxStage: 3, isFinal: false };
+        const line = getPokemonLine(poke);
+        const maxStage = line.length;
+        const form = line[Math.min(poke.stage - 1, maxStage - 1)];
+        const typeKey = form.type || 'normal';
+        const style = TYPE_STYLES[typeKey] || TYPE_STYLES.normal;
+        const isFinal = poke.stage >= maxStage;
+        const stageLabel = isFinal ? '最終形態' : (poke.stage === 1 ? '初階形態' : '進化形態');
+        return {
+          id: form.id,
+          name: form.name,
+          type: typeKey,
+          typeLabel: style.label,
+          emoji: style.icon,
+          stageLabel: stageLabel,
+          maxStage: maxStage,
+          isFinal: isFinal
+        };
       }
 
       function createDefaultGroups() {
@@ -1221,7 +1366,9 @@
           void pokeEl.offsetWidth;
           pokeEl.classList.add('poke-wobble');
         }
-        if (poke.stage >= 3) return;
+        const curLine = getPokemonLine(poke);
+        const maxStage = poke.stage === 0 ? 3 : curLine.length;
+        if (poke.stage >= maxStage) return;
 
         poke.stepsSinceEvo = (poke.stepsSinceEvo || 0) + 1;
         const rules = [
@@ -1229,9 +1376,18 @@
           { chance: 0.22, maxSteps: 7 },
           { chance: 0.18, maxSteps: 9 }
         ];
-        const rule = rules[poke.stage];
+        const rule = rules[Math.min(poke.stage, 2)];
         if ((poke.stepsSinceEvo >= rule.maxSteps) || (Math.random() < rule.chance)) {
           const prevForm = getPokemonForm(poke);
+          if (poke.stage === 0 && !poke.customLine) {
+            if (livePokeQueue.length > 0) {
+              poke.customLine = livePokeQueue.shift();
+              refillLivePokeQueue(4);
+            } else {
+              poke.lineIdx = Math.floor(Math.random() * POKEMON_LINES.length);
+              refillLivePokeQueue(4);
+            }
+          }
           poke.stage += 1;
           poke.stepsSinceEvo = 0;
           const newForm = getPokemonForm(poke);
@@ -1497,13 +1653,15 @@
 
         document.getElementById('pokeInfoTitle').textContent = student.name + ' 的精靈夥伴';
         document.getElementById('pokeInfoVisual').innerHTML = getPokemonSpriteHtml(poke, 'w-24 h-24');
-        document.getElementById('pokeInfoName').textContent = form.name;
+        document.getElementById('pokeInfoName').textContent = poke.stage === 0
+          ? '精靈蛋'
+          : ('#' + form.id + ' ' + form.name + ' (' + form.typeLabel + ')');
         document.getElementById('pokeInfoStage').textContent =
           poke.stage === 0
-            ? '階段：精靈蛋 · 每次加分都有機會孵化！'
-            : (poke.stage === 3
-              ? '階段：最終進化 · 好犀利！可以領取新精靈蛋'
-              : '階段：' + form.stageLabel + ' · 繼續加分有機會再進化！');
+            ? '全圖鑑 1,025 隻精靈隨機孵化 · 每次加分都有機會孵化！'
+            : (form.isFinal
+              ? '已達最終形態 · 好犀利！可以收入圖鑑並領取新精靈蛋'
+              : '階段：' + form.stageLabel + ' (' + poke.stage + '/' + form.maxStage + ') · 繼續加分有機會再進化！');
 
         const colSection = document.getElementById('pokeCollectedSection');
         const colList = document.getElementById('pokeCollectedList');
@@ -1516,7 +1674,7 @@
           colSection.classList.add('hidden');
         }
 
-        document.getElementById('pokeNewEggRow').classList.toggle('hidden', poke.stage < 3);
+        document.getElementById('pokeNewEggRow').classList.toggle('hidden', !(poke.stage > 0 && form.isFinal));
         document.getElementById('pokeInfoModal').classList.remove('hidden');
       }
 
@@ -2242,31 +2400,16 @@
       let fxChampionPos = null;
       let fxRayAngle = 0;
 
-      const LINE_ELEMENTS = [
-        { type: 'grass',  label: '草系', move: '飛葉快刀', color: '#4ade80', core: '#dcfce7', glow: '#16a34a', icon: '🍃' }, // 0 Bulbasaur
-        { type: 'fire',   label: '火系', move: '噴射火焰', color: '#f97316', core: '#fef08a', glow: '#dc2626', icon: '🔥' }, // 1 Charmander
-        { type: 'water',  label: '水系', move: '高壓水炮', color: '#38bdf8', core: '#e0f2fe', glow: '#0284c7', icon: '💧' }, // 2 Squirtle
-        { type: 'elec',   label: '電系', move: '十萬伏特', color: '#facc15', core: '#ffffff', glow: '#eab308', icon: '⚡' }, // 3 Pichu/Pikachu
-        { type: 'dragon', label: '龍系', move: '龍之波動', color: '#c084fc', core: '#f3e8ff', glow: '#7e22ce', icon: '🐉' }, // 4 Dratini
-        { type: 'fire',   label: '火系', move: '大字爆炎', color: '#f97316', core: '#fef08a', glow: '#dc2626', icon: '🔥' }, // 5 Cyndaquil
-        { type: 'water',  label: '水系', move: '水流尾',   color: '#38bdf8', core: '#e0f2fe', glow: '#0284c7', icon: '💧' }, // 6 Totodile
-        { type: 'grass',  label: '草系', move: '葉刃',     color: '#4ade80', core: '#dcfce7', glow: '#16a34a', icon: '🍃' }, // 7 Treecko
-        { type: 'fire',   label: '火系', move: '火焰踢',   color: '#f97316', core: '#fef08a', glow: '#dc2626', icon: '🔥' }, // 8 Torchic
-        { type: 'water',  label: '水系', move: '濁流',     color: '#38bdf8', core: '#e0f2fe', glow: '#0284c7', icon: '💧' }, // 9 Mudkip
-        { type: 'dragon', label: '龍系', move: '龍爪',     color: '#c084fc', core: '#f3e8ff', glow: '#7e22ce', icon: '🐉' }, // 10 Gible
-        { type: 'water',  label: '水系', move: '泡沫光線', color: '#38bdf8', core: '#e0f2fe', glow: '#0284c7', icon: '💧' }  // 11 Piplup
-      ];
-
       function getFighterElement(poke) {
-        if (!poke || poke.stage === 0) return { type: 'egg', color: '#fef08a', glow: '#f59e0b', icon: '⭐' };
-        return LINE_ELEMENTS[poke.lineIdx % LINE_ELEMENTS.length];
+        const form = getPokemonForm(poke);
+        return TYPE_STYLES[form.type] || TYPE_STYLES.normal;
       }
 
       function spawnElementalAttackVfx(ax, ay, dx, dy, elem, isCrit, isKo) {
         // Primary elemental beam / projectile trail
         fxBeams.push({
           x1: ax, y1: ay, x2: dx, y2: dy,
-          type: elem.type,
+          type: elem.vfx || elem.type,
           color: elem.color,
           core: elem.core || '#ffffff',
           glow: elem.glow,
@@ -2276,7 +2419,7 @@
         });
 
         // Dragon adds traveling pulse rings along the path
-        if (elem.type === 'dragon') {
+        if ((elem.vfx || elem.type) === 'dragon') {
           for (let step = 1; step <= 3; step++) {
             const t = step / 4;
             fxRings.push({
@@ -2309,11 +2452,12 @@
           const ang = Math.random() * Math.PI * 2;
           const spd = (isKo ? 2.4 : 1.6) + Math.random() * (isKo ? 5.4 : 3.8);
           let shape = 'dot';
-          if (elem.type === 'water') shape = 'bubble';
-          else if (elem.type === 'grass') shape = 'leaf';
-          else if (elem.type === 'fire') shape = 'flame';
-          else if (elem.type === 'elec') shape = 'spark';
-          else if (elem.type === 'dragon') shape = 'star';
+          const vfxKind = elem.vfx || elem.type;
+          if (vfxKind === 'water') shape = 'bubble';
+          else if (vfxKind === 'grass') shape = 'leaf';
+          else if (vfxKind === 'fire') shape = 'flame';
+          else if (vfxKind === 'elec') shape = 'spark';
+          else if (vfxKind === 'dragon') shape = 'star';
 
           fxParticles.push({
             x: dx, y: dy,
@@ -3260,14 +3404,14 @@
           const student = cls.students.find((s) => s.id === currentPokeInfoSeatId);
           if (!student) return;
           const poke = ensurePokemon(student);
-          if (poke.stage >= 3) {
-            const form = getPokemonForm(poke);
+          const form = getPokemonForm(poke);
+          if (poke.stage > 0 && form.isFinal) {
             poke.collected.push({ id: form.id, name: form.name, emoji: form.emoji });
-            let nextLine = Math.floor(Math.random() * POKEMON_LINES.length);
-            if (nextLine === poke.lineIdx) nextLine = (nextLine + 1) % POKEMON_LINES.length;
-            poke.lineIdx = nextLine;
+            poke.lineIdx = Math.floor(Math.random() * POKEMON_LINES.length);
+            poke.customLine = null;
             poke.stage = 0;
             poke.stepsSinceEvo = 0;
+            refillLivePokeQueue(4);
             saveState();
             renderAll();
             closeModal('pokeInfoModal');
@@ -3296,6 +3440,7 @@
       if (state.gasAutoSync && state.gasUrl && !state.gasUrl.includes('/macros/library/')) {
         pullFromGas(true);
       }
+      refillLivePokeQueue(5);
     })();
   </script>
 </body>
