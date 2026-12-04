@@ -159,6 +159,70 @@
     .crit-flash-overlay {
       animation: critFlash 0.28s ease-out forwards;
     }
+
+    @keyframes evoRingExpand {
+      0% { transform: translate(-50%, -50%) scale(0.25); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+    }
+
+    .evo-ring {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 9999px;
+      z-index: 35;
+      animation: evoRingExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes evoFlashGlow {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      30% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+    }
+
+    .evo-flash-orb {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 9999px;
+      z-index: 34;
+      animation: evoFlashGlow 0.6s ease-out forwards;
+    }
+
+    @keyframes evoParticleFly {
+      0% { transform: translate(-50%, -50%) translate(0px, 0px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+
+    .evo-particle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 36;
+      animation: evoParticleFly 0.72s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes evoLabelRise {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -28px) scale(0.95); }
+    }
+
+    .evo-mini-tag {
+      position: absolute;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 38;
+      animation: evoLabelRise 1.25s ease-out forwards;
+    }
+
+    @keyframes cardEvoHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); }
+      50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.35); }
+      100% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+    }
+
+    .card-evo-glow {
+      animation: cardEvoHighlight 0.8s ease-out;
+    }
   </style>
 </head>
 <body class="h-screen overflow-hidden flex flex-col">
@@ -203,6 +267,10 @@
         <button id="openTimerBtn" type="button" title="倒數計時器" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
           <i data-lucide="timer" class="w-4 h-4 text-indigo-600"></i>
           <span id="headerTimerLabel" class="hidden sm:inline">計時器</span>
+        </button>
+        <button id="openPlickersBtn" type="button" title="Plickers 掃描收答案加分" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-colors">
+          <i data-lucide="scan-line" class="w-4 h-4 text-sky-600"></i>
+          <span class="hidden sm:inline">Plickers</span>
         </button>
         <button id="openPickerBtn" type="button" title="隨機抽籤" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition-colors">
           <i data-lucide="dices" class="w-4 h-4 text-amber-600"></i>
@@ -365,6 +433,10 @@
       <h3 id="editNameModalTitle" class="text-base font-bold text-slate-900">更改學生姓名</h3>
       <p class="text-xs text-slate-500 mt-0.5">留空會變回「空位」</p>
       <input id="editNameInput" type="text" placeholder="輸入學生姓名" class="mt-3 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="mt-2.5 flex items-center gap-2">
+        <label for="editCardNumInput" class="text-xs font-bold text-slate-600 shrink-0">學號 / Plickers 卡號：</label>
+        <input id="editCardNumInput" type="number" min="1" max="30" placeholder="1-30" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
       <div class="flex items-center justify-between gap-2 mt-4">
         <button id="clearSeatNameBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">設為空位</button>
         <div class="flex gap-2">
@@ -658,6 +730,133 @@
     </div>
   </div>
 
+  <!-- Modal: Plickers Scanner & ABCD Collector -->
+  <div id="plickersModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl h-[92vh] border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-xs">
+            <i data-lucide="scan-line" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="plickersModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Plickers 課堂掃描答題</h3>
+            <p class="text-xs text-slate-500">鏡頭掃描學生卡片收集 A / B / C / D 答案，最後一鍵為答對同學加分</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="plickersSyncSheetsBtn" type="button" title="從 Google Sheets 讀取最新學號(卡號)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+            <span>同步學號</span>
+          </button>
+          <button id="plickersPrintCardsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>列印本班卡片</span>
+          </button>
+          <button id="plickersClearBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+            <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+            <span>清除答案</span>
+          </button>
+          <button id="closePlickersBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body: 2 Columns -->
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <!-- Left: Camera Scanner + Live Stats -->
+        <div class="lg:col-span-5 p-3 sm:p-4 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col gap-3 overflow-y-auto">
+          <!-- Camera Viewport -->
+          <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center border border-slate-300 shadow-inner shrink-0">
+            <video id="plickersVideo" class="hidden w-full h-full object-cover" playsinline muted></video>
+            <canvas id="plickersOverlayCanvas" class="w-full h-full object-cover"></canvas>
+            <div id="plickersCamPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 text-slate-300">
+              <i data-lucide="camera" class="w-10 h-10 mb-2 text-sky-400"></i>
+              <p class="text-sm font-bold text-white">按下「開啟鏡頭掃描」掃描學生卡片</p>
+              <p class="text-[11px] text-slate-400 mt-1">學生將所選字母 (A/B/C/D) 朝上舉起即可自動識別；亦可直接喺右邊手動點選答案</p>
+            </div>
+          </div>
+
+          <!-- Camera Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="plickersToggleCamBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition-colors">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span id="plickersToggleCamLabel">開啟鏡頭掃描</span>
+            </button>
+            <button id="plickersFlipCamBtn" type="button" title="切換前後鏡頭" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="plickersCamStatus" class="text-[11px] text-slate-500 min-h-[16px]"></p>
+
+          <!-- Live A/B/C/D Distribution Bars -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">即時答題分佈</span>
+              <span id="plickersCollectedCount" class="text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">已收集 0 / 0 人</span>
+            </div>
+            <div id="plickersStatsBars" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Right: Student ABCD Grid + Award Bar -->
+        <div class="lg:col-span-7 flex flex-col min-h-0">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+            <span class="text-xs font-bold text-slate-600">學生名單與卡號（可掃描自動填入，或點擊手動補錄）</span>
+            <span class="text-[11px] text-slate-400">可於 Google Sheets「學號(卡號)」欄調整</span>
+          </div>
+
+          <div id="plickersStudentList" class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2 content-start bg-slate-50/40"></div>
+
+          <!-- Correct Answer Picker & Batch Award Footer -->
+          <div class="px-4 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-slate-700">正確答案：</span>
+              <div class="inline-flex gap-1.5" id="plickersCorrectBtns">
+                <button type="button" data-correct-ans="A" class="plickers-ans-btn w-9 h-9 rounded-xl font-black text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-400 transition-all">A</button>
+                <button type="button" data-correct-ans="B" class="plickers-ans-btn w-9 h-9 rounded-xl font-black text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-400 transition-all">B</button>
+                <button type="button" data-correct-ans="C" class="plickers-ans-btn w-9 h-9 rounded-xl font-black text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-400 transition-all">C</button>
+                <button type="button" data-correct-ans="D" class="plickers-ans-btn w-9 h-9 rounded-xl font-black text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-400 transition-all">D</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="plickersAward1Btn" type="button" disabled class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                為答對同學 +1 分
+              </button>
+              <button id="plickersAward2Btn" type="button" disabled class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                +2 分
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Printable Plickers Cards Preview -->
+  <div id="plickersPrintModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[88vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="plickersPrintTitle" class="text-base font-extrabold text-slate-900">本班 Plickers 掃描卡片（A4 列印用）</h3>
+          <p class="text-xs text-slate-500">每張卡四邊標示 A / B / C / D，學生將所選答案轉到最上方舉起即可掃描</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="plickersDoPrintBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>開啟列印視窗</span>
+          </button>
+          <button type="button" data-close-modal="plickersPrintModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="plickersCardsGrid" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-100"></div>
+    </div>
+  </div>
+
   <!-- Modal: Winner Announcement -->
   <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 text-center">
@@ -838,7 +1037,7 @@
         }
       }
 
-      const GAS_CODE_TEMPLATE = ["/**", " * 堂上表現計分板 (多班別 5x6 座位表・含精靈紀錄版) — Google Apps Script 後端 (Code.gs)", " *", " * 更新部署步驟（保持同一個 /exec 網址）：", " * 1. 開啟你的 Google Sheets >「擴充功能」>「Apps Script」", " * 2. 用以下程式碼完整覆蓋舊版並按儲存 (Ctrl+S)", " * 3. 右上角「部署」>「管理部署作業」> 撳鉛筆圖示編輯", " * 4. 版本揀「新版本」> 按「部署」即可完成更新（網址不變！）", " */", "", "var SHEET_STUDENTS = '個人總分數';", "var SHEET_SEATING = '5x6座位表';", "var SHEET_GROUPS = '小組總分數';", "", "function getPrefix_(className) {", "  var clean = String(className || '').trim().replace(/[\\\\\\/\\?\\*\\[\\]:]/g, '');", "  return clean ? (clean + '_') : '';", "}", "", "function doGet(e) {", "  try {", "    var ss = SpreadsheetApp.getActiveSpreadsheet();", "    var className = (e && e.parameter && e.parameter.className) ? e.parameter.className : '';", "    var prefix = getPrefix_(className);", "    var result = {", "      ok: true,", "      className: className,", "      seats: readSeatsFromSheet_(ss, prefix + SHEET_STUDENTS) || (prefix ? readSeatsFromSheet_(ss, SHEET_STUDENTS) : null),", "      groups: readGroupsFromSheet_(ss, prefix + SHEET_GROUPS) || (prefix ? readGroupsFromSheet_(ss, SHEET_GROUPS) : null),", "      loadedAt: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss')", "    };", "    return jsonResponse_(result);", "  } catch (err) {", "    return jsonResponse_({ ok: false, error: err.message });", "  }", "}", "", "function doPost(e) {", "  try {", "    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';", "    var data = JSON.parse(raw);", "    var ss = SpreadsheetApp.getActiveSpreadsheet();", "    var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');", "    var prefix = getPrefix_(data.className);", "", "    if (Array.isArray(data.seats)) {", "      writeStudentsSheet_(ss, prefix + SHEET_STUDENTS, data.seats, nowStr);", "      writeSeatingVisualSheet_(ss, prefix + SHEET_SEATING, data.seats, nowStr);", "    }", "", "    if (Array.isArray(data.groups)) {", "      writeGroupsSheet_(ss, prefix + SHEET_GROUPS, data.groups, nowStr);", "    }", "", "    SpreadsheetApp.flush();", "", "    return jsonResponse_({", "      ok: true,", "      className: data.className || '',", "      updatedAt: nowStr,", "      studentCount: Array.isArray(data.seats) ? data.seats.filter(function (s) { return s && s.name; }).length : 0", "    });", "  } catch (err) {", "    return jsonResponse_({ ok: false, error: err.message });", "  }", "}", "", "function getOrCreateSheet_(ss, name) {", "  var sheet = ss.getSheetByName(name);", "  if (!sheet) {", "    sheet = ss.insertSheet(name);", "  }", "  return sheet;", "}", "", "function writeStudentsSheet_(ss, sheetName, seats, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clearContents();", "", "  var rows = [[", "    '座位編號', '排(Row)', '直行(Col)', '學生姓名',", "    '目前可用分', '已吸印數', '累積總分',", "    '精靈名稱', '進化階段', '精靈資料', '最後更新'", "  ]];", "", "  for (var i = 0; i < seats.length; i++) {", "    var s = seats[i] || {};", "    var rowIdx = Math.floor(i / 6) + 1;", "    var colIdx = (i % 6) + 1;", "    var score = Number(s.score) || 0;", "    var stamps = Number(s.stamps) || 0;", "    var totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : score;", "    var pokeName = s.name ? (s.pokemonName || '精靈蛋') : '';", "    var pokeStage = s.name ? (s.pokemon && typeof s.pokemon.stage === 'number' ? s.pokemon.stage : 0) : '';", "    var pokeJson = (s.name && s.pokemon) ? JSON.stringify(s.pokemon) : '';", "", "    rows.push([", "      'R' + rowIdx + 'C' + colIdx,", "      rowIdx,", "      colIdx,", "      s.name || '',", "      score,", "      stamps,", "      totalScore,", "      pokeName,", "      pokeStage,", "      pokeJson,", "      nowStr", "    ]);", "  }", "", "  sheet.getRange(1, 1, rows.length, 11).setValues(rows);", "  sheet.getRange(1, 1, 1, 11).setFontWeight('bold').setBackground('#e2e8f0');", "  sheet.setFrozenRows(1);", "}", "", "function writeSeatingVisualSheet_(ss, sheetName, seats, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clear();", "", "  var headers = ['1', '2', '3', '4', '5', '6'];", "  sheet.getRange(1, 1, 1, 6).setValues([headers])", "    .setFontWeight('bold')", "    .setHorizontalAlignment('center')", "    .setBackground('#94a3b8')", "    .setFontColor('#ffffff');", "", "  for (var r = 0; r < 5; r++) {", "    var nameRow = [];", "    var scoreRow = [];", "    for (var c = 0; c < 6; c++) {", "      var idx = r * 6 + c;", "      var s = seats[idx] || {};", "      var score = Number(s.score) || 0;", "      var totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : score;", "      var pokeName = s.pokemonName || '精靈蛋';", "      nameRow.push(s.name || '');", "      scoreRow.push(s.name ? ('可用:' + score + ' | 總:' + totalScore + ' | ' + pokeName) : '');", "    }", "    var baseRow = 2 + r * 2;", "    sheet.getRange(baseRow, 1, 1, 6).setValues([nameRow])", "      .setFontWeight('bold')", "      .setHorizontalAlignment('center')", "      .setBackground('#f8fafc');", "    sheet.getRange(baseRow + 1, 1, 1, 6).setValues([scoreRow])", "      .setFontWeight('bold')", "      .setHorizontalAlignment('center')", "      .setFontColor('#15803d')", "      .setBackground('#dcfce7');", "  }", "", "  sheet.getRange(1, 1, 11, 6).setBorder(true, true, true, true, true, true);", "  sheet.getRange(13, 1).setValue('最後更新：' + nowStr).setFontColor('#64748b');", "}", "", "function writeGroupsSheet_(ss, sheetName, groups, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clearContents();", "", "  var rows = [['組別編號', '小組名稱', '總分數', '最後更新']];", "  for (var i = 0; i < groups.length; i++) {", "    var g = groups[i] || {};", "    rows.push([i + 1, g.name || ('第' + (i + 1) + '組'), Number(g.score) || 0, nowStr]);", "  }", "  sheet.getRange(1, 1, rows.length, 4).setValues(rows);", "  sheet.getRange(1, 1, 1, 4).setFontWeight('bold').setBackground('#e2e8f0');", "  sheet.setFrozenRows(1);", "}", "", "function readSeatsFromSheet_(ss, sheetName) {", "  var sheet = ss.getSheetByName(sheetName);", "  if (!sheet || sheet.getLastRow() < 2) return null;", "  var lastCol = Math.min(11, sheet.getLastColumn());", "  var values = sheet.getRange(2, 1, Math.min(30, sheet.getLastRow() - 1), lastCol).getValues();", "  var seats = [];", "  for (var i = 0; i < 30; i++) {", "    var row = values[i];", "    var score = row ? (Number(row[4]) || 0) : 0;", "    var stamps = (row && lastCol >= 6) ? (Number(row[5]) || 0) : 0;", "    var totalScore = (row && lastCol >= 7) ? (Number(row[6]) || 0) : score;", "    var pokemon = null;", "    if (row && lastCol >= 10 && row[9]) {", "      try {", "        pokemon = JSON.parse(String(row[9]));", "      } catch (e) {", "        pokemon = null;", "      }", "    }", "    seats.push({", "      id: 'seat_' + i,", "      name: row ? String(row[3] || '').trim() : '',", "      score: score,", "      stamps: stamps,", "      totalScore: totalScore,", "      pokemon: pokemon", "    });", "  }", "  return seats;", "}", "", "function readGroupsFromSheet_(ss, sheetName) {", "  var sheet = ss.getSheetByName(sheetName);", "  if (!sheet || sheet.getLastRow() < 2) return null;", "  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();", "  return values.map(function (row, idx) {", "    return {", "      id: 'g' + (idx + 1),", "      name: String(row[1] || ('第' + (idx + 1) + '組')).trim(),", "      score: Number(row[2]) || 0", "    };", "  });", "}", "", "function jsonResponse_(obj) {", "  return ContentService", "    .createTextOutput(JSON.stringify(obj))", "    .setMimeType(ContentService.MimeType.JSON);", "}"].join('\n');
+      const GAS_CODE_TEMPLATE = ["/**", " * 堂上表現計分板 (多班別 5x6 座位表・含精靈與學號版) — Google Apps Script 後端 (Code.gs)", " *", " * 更新部署步驟（保持同一個 /exec 網址）：", " * 1. 開啟你的 Google Sheets >「擴充功能」>「Apps Script」", " * 2. 用以下程式碼完整覆蓋舊版並按儲存 (Ctrl+S)", " * 3. 右上角「部署」>「管理部署作業」> 撳鉛筆圖示編輯", " * 4. 版本揀「新版本」> 按「部署」即可完成更新（網址不變！）", " *", " * 調整學號（Plickers 卡號）：", " * 直接在「個人總分數」工作表的「學號(卡號)」一欄填入 1-30 的數字，", " * 網頁重開或於 Plickers 視窗按「同步學號」即會自動套用！", " */", "", "var SHEET_STUDENTS = '個人總分數';", "var SHEET_SEATING = '5x6座位表';", "var SHEET_GROUPS = '小組總分數';", "", "function listClassNames_(ss) {", "  var suffix = '_' + SHEET_STUDENTS;", "  var sheets = ss.getSheets();", "  var names = [];", "  for (var i = 0; i < sheets.length; i++) {", "    var n = sheets[i].getName();", "    if (n.length > suffix.length && n.slice(-suffix.length) === suffix) {", "      var clsName = n.slice(0, -suffix.length).trim();", "      if (clsName && names.indexOf(clsName) === -1) {", "        names.push(clsName);", "      }", "    }", "  }", "  return names;", "}", "", "function getPrefix_(className) {", "  var clean = String(className || '').trim().replace(/[\\\\\\/\\?\\*\\[\\]:]/g, '');", "  return clean ? (clean + '_') : '';", "}", "", "function doGet(e) {", "  try {", "    var ss = SpreadsheetApp.getActiveSpreadsheet();", "    var className = (e && e.parameter && e.parameter.className) ? e.parameter.className : '';", "    var prefix = getPrefix_(className);", "    var result = {", "      ok: true,", "      className: className,", "      classNames: listClassNames_(ss),", "      seats: readSeatsFromSheet_(ss, prefix + SHEET_STUDENTS) || (prefix ? readSeatsFromSheet_(ss, SHEET_STUDENTS) : null),", "      groups: readGroupsFromSheet_(ss, prefix + SHEET_GROUPS) || (prefix ? readGroupsFromSheet_(ss, SHEET_GROUPS) : null),", "      loadedAt: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss')", "    };", "    return jsonResponse_(result);", "  } catch (err) {", "    return jsonResponse_({ ok: false, error: err.message });", "  }", "}", "", "function doPost(e) {", "  try {", "    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';", "    var data = JSON.parse(raw);", "    var ss = SpreadsheetApp.getActiveSpreadsheet();", "    var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');", "    var prefix = getPrefix_(data.className);", "", "    if (Array.isArray(data.seats)) {", "      writeStudentsSheet_(ss, prefix + SHEET_STUDENTS, data.seats, nowStr);", "      writeSeatingVisualSheet_(ss, prefix + SHEET_SEATING, data.seats, nowStr);", "    }", "", "    if (Array.isArray(data.groups)) {", "      writeGroupsSheet_(ss, prefix + SHEET_GROUPS, data.groups, nowStr);", "    }", "", "    SpreadsheetApp.flush();", "", "    return jsonResponse_({", "      ok: true,", "      className: data.className || '',", "      updatedAt: nowStr,", "      studentCount: Array.isArray(data.seats) ? data.seats.filter(function (s) { return s && s.name; }).length : 0", "    });", "  } catch (err) {", "    return jsonResponse_({ ok: false, error: err.message });", "  }", "}", "", "function getOrCreateSheet_(ss, name) {", "  var sheet = ss.getSheetByName(name);", "  if (!sheet) {", "    sheet = ss.insertSheet(name);", "  }", "  return sheet;", "}", "", "function writeStudentsSheet_(ss, sheetName, seats, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clearContents();", "", "  var rows = [[", "    '座位編號', '排(Row)', '直行(Col)', '學生姓名', '學號(卡號)',", "    '目前可用分', '已吸印數', '累積總分',", "    '精靈名稱', '進化階段', '精靈資料', '最後更新'", "  ]];", "", "  for (var i = 0; i < seats.length; i++) {", "    var s = seats[i] || {};", "    var rowIdx = Math.floor(i / 6) + 1;", "    var colIdx = (i % 6) + 1;", "    var cardNum = (s.name && s.cardNum) ? Number(s.cardNum) : '';", "    var score = Number(s.score) || 0;", "    var stamps = Number(s.stamps) || 0;", "    var totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : score;", "    var pokeName = s.name ? (s.pokemonName || '精靈蛋') : '';", "    var pokeStage = s.name ? (s.pokemon && typeof s.pokemon.stage === 'number' ? s.pokemon.stage : 0) : '';", "    var pokeJson = (s.name && s.pokemon) ? JSON.stringify(s.pokemon) : '';", "", "    rows.push([", "      'R' + rowIdx + 'C' + colIdx,", "      rowIdx,", "      colIdx,", "      s.name || '',", "      cardNum,", "      score,", "      stamps,", "      totalScore,", "      pokeName,", "      pokeStage,", "      pokeJson,", "      nowStr", "    ]);", "  }", "", "  sheet.getRange(1, 1, rows.length, 12).setValues(rows);", "  sheet.getRange(1, 1, 1, 12).setFontWeight('bold').setBackground('#e2e8f0');", "  sheet.setFrozenRows(1);", "}", "", "function writeSeatingVisualSheet_(ss, sheetName, seats, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clear();", "", "  var headers = ['1', '2', '3', '4', '5', '6'];", "  sheet.getRange(1, 1, 1, 6).setValues([headers])", "    .setFontWeight('bold')", "    .setHorizontalAlignment('center')", "    .setBackground('#94a3b8')", "    .setFontColor('#ffffff');", "", "  for (var r = 0; r < 5; r++) {", "    var nameRow = [];", "    var scoreRow = [];", "    for (var c = 0; c < 6; c++) {", "      var idx = r * 6 + c;", "      var s = seats[idx] || {};", "      var score = Number(s.score) || 0;", "      var totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : score;", "      var pokeName = s.pokemonName || '精靈蛋';", "      var prefixNum = (s.name && s.cardNum) ? ('#' + s.cardNum + ' ') : '';", "      nameRow.push(s.name ? (prefixNum + s.name) : '');", "      scoreRow.push(s.name ? ('可用:' + score + ' | 總:' + totalScore + ' | ' + pokeName) : '');", "    }", "    var baseRow = 2 + r * 2;", "    sheet.getRange(baseRow, 1, 1, 6).setValues([nameRow])", "      .setFontWeight('bold')", "      .setHorizontalAlignment('center')", "      .setBackground('#f8fafc');", "    sheet.getRange(baseRow + 1, 1, 1, 6).setValues([scoreRow])", "      .setFontWeight('bold')", "      .setHorizontalAlignment('center')", "      .setFontColor('#15803d')", "      .setBackground('#dcfce7');", "  }", "", "  sheet.getRange(1, 1, 11, 6).setBorder(true, true, true, true, true, true);", "  sheet.getRange(13, 1).setValue('最後更新：' + nowStr).setFontColor('#64748b');", "}", "", "function writeGroupsSheet_(ss, sheetName, groups, nowStr) {", "  var sheet = getOrCreateSheet_(ss, sheetName);", "  sheet.clearContents();", "", "  var rows = [['組別編號', '小組名稱', '總分數', '最後更新']];", "  for (var i = 0; i < groups.length; i++) {", "    var g = groups[i] || {};", "    rows.push([i + 1, g.name || ('第' + (i + 1) + '組'), Number(g.score) || 0, nowStr]);", "  }", "  sheet.getRange(1, 1, rows.length, 4).setValues(rows);", "  sheet.getRange(1, 1, 1, 4).setFontWeight('bold').setBackground('#e2e8f0');", "  sheet.setFrozenRows(1);", "}", "", "function readSeatsFromSheet_(ss, sheetName) {", "  var sheet = ss.getSheetByName(sheetName);", "  if (!sheet || sheet.getLastRow() < 2) return null;", "  var lastCol = Math.min(12, sheet.getLastColumn());", "  var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });", "  var values = sheet.getRange(2, 1, Math.min(30, sheet.getLastRow() - 1), lastCol).getValues();", "", "  // Detect column indices by header name (backward-compatible with older sheets!)", "  var idxName = headers.indexOf('學生姓名'); if (idxName < 0) idxName = 3;", "  var idxCard = headers.indexOf('學號(卡號)');", "  var idxScore = headers.indexOf('目前可用分'); if (idxScore < 0) idxScore = (idxCard >= 0 ? 5 : 4);", "  var idxStamps = headers.indexOf('已吸印數'); if (idxStamps < 0) idxStamps = (idxCard >= 0 ? 6 : 5);", "  var idxTotal = headers.indexOf('累積總分'); if (idxTotal < 0) idxTotal = (idxCard >= 0 ? 7 : 6);", "  var idxPoke = headers.indexOf('精靈資料');", "", "  var seats = [];", "  for (var i = 0; i < 30; i++) {", "    var row = values[i];", "    var name = row ? String(row[idxName] || '').trim() : '';", "    var cardNum = (row && idxCard >= 0 && row[idxCard] !== '' && row[idxCard] !== null) ? (Number(row[idxCard]) || 0) : 0;", "    var score = (row && idxScore < lastCol) ? (Number(row[idxScore]) || 0) : 0;", "    var stamps = (row && idxStamps < lastCol) ? (Number(row[idxStamps]) || 0) : 0;", "    var totalScore = (row && idxTotal < lastCol) ? (Number(row[idxTotal]) || 0) : score;", "    var pokemon = null;", "    if (row && idxPoke >= 0 && idxPoke < lastCol && row[idxPoke]) {", "      try {", "        pokemon = JSON.parse(String(row[idxPoke]));", "      } catch (e) {", "        pokemon = null;", "      }", "    }", "    seats.push({", "      id: 'seat_' + i,", "      name: name,", "      cardNum: cardNum > 0 ? cardNum : null,", "      score: score,", "      stamps: stamps,", "      totalScore: totalScore,", "      pokemon: pokemon", "    });", "  }", "  return seats;", "}", "", "function readGroupsFromSheet_(ss, sheetName) {", "  var sheet = ss.getSheetByName(sheetName);", "  if (!sheet || sheet.getLastRow() < 2) return null;", "  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();", "  return values.map(function (row, idx) {", "    return {", "      id: 'g' + (idx + 1),", "      name: String(row[1] || ('第' + (idx + 1) + '組')).trim(),", "      score: Number(row[2]) || 0", "    };", "  });", "}", "", "function jsonResponse_(obj) {", "  return ContentService", "    .createTextOutput(JSON.stringify(obj))", "    .setMimeType(ContentService.MimeType.JSON);", "}"].join('\n');
 
       function getPokemonLine(poke) {
         if (poke && Array.isArray(poke.customLine) && poke.customLine.length > 0) {
@@ -922,6 +1121,7 @@
         return Array.from({ length: 30 }, (_, idx) => ({
           id: 'seat_' + idx,
           name: '',
+          cardNum: null,
           score: 0,
           stamps: 0,
           totalScore: 0,
@@ -934,14 +1134,22 @@
           id: id,
           name: name,
           students: Array.isArray(presetSeats)
-            ? presetSeats.map((s, idx) => ({
-                id: 'seat_' + idx,
-                name: s.name,
-                score: s.score,
-                stamps: 0,
-                totalScore: s.score,
-                pokemon: createEggPokemon(idx)
-              }))
+            ? (() => {
+                let seq = 0;
+                return presetSeats.map((s, idx) => {
+                  const hasName = Boolean(s.name && String(s.name).trim());
+                  if (hasName) seq++;
+                  return {
+                    id: 'seat_' + idx,
+                    name: s.name,
+                    cardNum: hasName ? (s.cardNum || seq) : null,
+                    score: s.score,
+                    stamps: 0,
+                    totalScore: s.score,
+                    pokemon: createEggPokemon(idx)
+                  };
+                });
+              })()
             : createEmptySeats(),
           groups: createDefaultGroups(),
           history: []
@@ -994,12 +1202,16 @@
       function normalizeSeats(seats) {
         return Array.from({ length: 30 }, (_, idx) => {
           const s = (seats && seats[idx]) || {};
-          const score = Number(s.score) || 0;
+          const rawScore = Number(s.score) || 0;
           const stamps = Number(s.stamps) || 0;
-          const totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : score;
+          const totalScore = (s.totalScore !== undefined && s.totalScore !== null) ? Number(s.totalScore) : rawScore;
+          const score = Math.min(10, rawScore);
+          const cleanName = String(s.name || '').trim();
+          const parsedCard = (s.cardNum !== undefined && s.cardNum !== null && s.cardNum !== '') ? parseInt(s.cardNum, 10) : null;
           return {
             id: s.id || ('seat_' + idx),
-            name: String(s.name || '').trim(),
+            name: cleanName,
+            cardNum: (cleanName && parsedCard > 0 && parsedCard <= 30) ? parsedCard : null,
             score,
             stamps,
             totalScore,
@@ -1100,6 +1312,7 @@
                 return {
                   id: s.id,
                   name: s.name,
+                  cardNum: s.name ? (s.cardNum || '') : '',
                   score: s.score,
                   stamps: s.stamps,
                   totalScore: s.totalScore,
@@ -1154,6 +1367,17 @@
           const resp = await fetch(reqUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' });
           const data = await resp.json();
           if (data && data.ok) {
+            // Auto-discover any extra classes stored in Google Sheets!
+            if (Array.isArray(data.classNames)) {
+              data.classNames.forEach((cn) => {
+                const cleanCn = String(cn || '').trim();
+                if (!cleanCn) return;
+                const exists = state.classes.some((c) => c.name === cleanCn);
+                if (!exists) {
+                  state.classes.push(createClassObj('cls_cloud_' + encodeURIComponent(cleanCn), cleanCn, false));
+                }
+              });
+            }
             let loadedAny = false;
             if (Array.isArray(data.seats) && data.seats.length === 30) {
               const hasAnyName = data.seats.some((s) => s && s.name && String(s.name).trim() !== '');
@@ -1357,6 +1581,130 @@
         setTimeout(() => badge.remove(), 900);
       }
 
+      const HATCH_PROBS = [0.20, 0.40, 0.60];
+      const MID_EVO_PROBS = [0.20, 0.25, 0.30, 0.35];
+      const FINAL_EVO_PROBS = [0.20, 0.22, 0.24, 0.26];
+
+      function getNextProgressChance(poke) {
+        const curLine = getPokemonLine(poke);
+        const maxStage = poke.stage === 0 ? 3 : curLine.length;
+        if (poke.stage >= maxStage) return null;
+        let table;
+        if (poke.stage === 0) {
+          table = HATCH_PROBS;
+        } else if (poke.stage + 1 < maxStage) {
+          table = MID_EVO_PROBS;
+        } else {
+          table = FINAL_EVO_PROBS;
+        }
+        const stepIdx = (poke.stepsSinceEvo || 0) % table.length;
+        return { chance: table[stepIdx], tableLength: table.length };
+      }
+
+      function triggerPokemonCardVfx(seatId, isHatch, newForm) {
+        const card = document.querySelector('[data-card-id="' + seatId + '"]');
+        const pokeEl = document.querySelector('[data-poke-visual="' + seatId + '"]');
+        if (!card || !pokeEl) return;
+
+        // Pop animation on the Pokémon itself
+        pokeEl.classList.remove('evo-pop');
+        void pokeEl.offsetWidth;
+        pokeEl.classList.add('evo-pop');
+
+        // Golden aura pulse on the card
+        card.classList.remove('card-evo-glow');
+        void card.offsetWidth;
+        card.classList.add('card-evo-glow');
+
+        const cardRect = card.getBoundingClientRect();
+        const pokeRect = pokeEl.getBoundingClientRect();
+        const cx = pokeRect.left + pokeRect.width / 2 - cardRect.left;
+        const cy = pokeRect.top + pokeRect.height / 2 - cardRect.top;
+
+        const style = TYPE_STYLES[newForm.type] || TYPE_STYLES.normal;
+        const primaryColor = isHatch ? '#facc15' : style.color;
+
+        // 1. Bright flash orb behind the newly hatched/evolved Pokémon
+        const orb = document.createElement('div');
+        orb.className = 'evo-flash-orb';
+        orb.style.left = cx + 'px';
+        orb.style.top = cy + 'px';
+        orb.style.width = newForm.isFinal ? '78px' : '54px';
+        orb.style.height = newForm.isFinal ? '78px' : '54px';
+        orb.style.background = 'radial-gradient(circle, #ffffff 0%, ' + primaryColor + ' 55%, transparent 75%)';
+        card.appendChild(orb);
+        setTimeout(() => orb.remove(), 650);
+
+        // 2. Expanding shockwave ring(s)
+        const ringCount = isHatch ? 1 : (newForm.isFinal ? 2 : 2);
+        for (let r = 0; r < ringCount; r++) {
+          const ring = document.createElement('div');
+          ring.className = 'evo-ring';
+          ring.style.left = cx + 'px';
+          ring.style.top = cy + 'px';
+          ring.style.width = '40px';
+          ring.style.height = '40px';
+          ring.style.border = (r === 0 ? '3px solid ' : '2px dashed ') + (r === 0 ? primaryColor : '#fef08a');
+          ring.style.animationDelay = (r * 0.1) + 's';
+          card.appendChild(ring);
+          setTimeout(() => ring.remove(), 800);
+        }
+
+        // 3. Radiating sparkle / shell / elemental particles
+        const particleCount = newForm.isFinal ? 16 : 12;
+        const symbols = isHatch ? ['✨', '⭐', '✦'] : [newForm.emoji || '✨', '✨', '⭐'];
+        for (let i = 0; i < particleCount; i++) {
+          const ang = (i / particleCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+          const dist = (newForm.isFinal ? 38 : 28) + Math.random() * 24;
+          const tx = Math.round(Math.cos(ang) * dist) + 'px';
+          const ty = Math.round(Math.sin(ang) * dist) + 'px';
+
+          const p = document.createElement('span');
+          p.className = 'evo-particle';
+          p.style.left = cx + 'px';
+          p.style.top = cy + 'px';
+          p.style.setProperty('--tx', tx);
+          p.style.setProperty('--ty', ty);
+          if (i % 3 === 0) {
+            p.textContent = symbols[i % symbols.length];
+            p.style.fontSize = '12px';
+          } else {
+            p.style.width = (4 + Math.random() * 4) + 'px';
+            p.style.height = p.style.width;
+            p.style.borderRadius = '9999px';
+            p.style.backgroundColor = (i % 2 === 0) ? primaryColor : '#fef08a';
+            p.style.boxShadow = '0 0 6px ' + primaryColor;
+          }
+          card.appendChild(p);
+          setTimeout(() => p.remove(), 780);
+        }
+
+        // 4. Floating mini non-blocking tag (no modal popup)
+        const tag = document.createElement('div');
+        tag.className = 'evo-mini-tag px-2 py-0.5 rounded-full text-[11px] font-black shadow-sm border ' +
+          (isHatch
+            ? 'bg-amber-100 text-amber-900 border-amber-300'
+            : (newForm.isFinal ? 'bg-indigo-600 text-amber-200 border-amber-300' : 'bg-sky-100 text-sky-900 border-sky-300'));
+        tag.style.left = Math.max(36, Math.min(cardRect.width - 36, cx)) + 'px';
+        tag.style.top = Math.max(18, cy - 10) + 'px';
+        tag.textContent = isHatch ? '✨ 孵化！' : (newForm.isFinal ? '👑 最終進化！' : '✨ 進化！');
+        card.appendChild(tag);
+        setTimeout(() => tag.remove(), 1300);
+
+        // 5. Mini localized confetti burst right at that student's card on Final Evolution!
+        if (newForm.isFinal && typeof window.confetti === 'function') {
+          const ox = (pokeRect.left + pokeRect.width / 2) / window.innerWidth;
+          const oy = (pokeRect.top + pokeRect.height / 2) / window.innerHeight;
+          window.confetti({
+            particleCount: 28,
+            spread: 55,
+            startVelocity: 24,
+            scalar: 0.75,
+            origin: { x: Math.max(0.05, Math.min(0.95, ox)), y: Math.max(0.05, Math.min(0.95, oy)) }
+          });
+        }
+      }
+
       function tryPokemonProgress(student, delta) {
         if (!(Number(delta) > 0)) return;
         const poke = ensurePokemon(student);
@@ -1366,18 +1714,10 @@
           void pokeEl.offsetWidth;
           pokeEl.classList.add('poke-wobble');
         }
-        const curLine = getPokemonLine(poke);
-        const maxStage = poke.stage === 0 ? 3 : curLine.length;
-        if (poke.stage >= maxStage) return;
+        const probInfo = getNextProgressChance(poke);
+        if (!probInfo) return;
 
-        poke.stepsSinceEvo = (poke.stepsSinceEvo || 0) + 1;
-        const rules = [
-          { chance: 0.28, maxSteps: 5 },
-          { chance: 0.22, maxSteps: 7 },
-          { chance: 0.18, maxSteps: 9 }
-        ];
-        const rule = rules[Math.min(poke.stage, 2)];
-        if ((poke.stepsSinceEvo >= rule.maxSteps) || (Math.random() < rule.chance)) {
+        if (Math.random() < probInfo.chance) {
           const prevForm = getPokemonForm(poke);
           if (poke.stage === 0 && !poke.customLine) {
             if (livePokeQueue.length > 0) {
@@ -1411,13 +1751,9 @@
           saveState();
           renderAll();
           playTone('fanfare');
-          const newPokeEl = document.querySelector('[data-poke-visual="' + student.id + '"]');
-          if (newPokeEl) {
-            newPokeEl.classList.remove('evo-pop');
-            void newPokeEl.offsetWidth;
-            newPokeEl.classList.add('evo-pop');
-          }
+          triggerPokemonCardVfx(student.id, isHatch, newForm);
         } else {
+          poke.stepsSinceEvo = ((poke.stepsSinceEvo || 0) + 1) % probInfo.tableLength;
           saveState();
         }
       }
@@ -1431,14 +1767,24 @@
         const inStampMode = (type === 'student') && isSeatInStampMode(id);
         const affectTotal = (type === 'student') && !inStampMode;
 
-        item.score += delta;
+        const prevScore = Number(item.score) || 0;
+        let nextScore = prevScore + delta;
+        if (type === 'student') {
+          if (delta > 0) nextScore = Math.min(10, nextScore);
+          if (inStampMode && delta < 0) nextScore = Math.max(0, nextScore);
+        }
+        const actualScoreDelta = nextScore - prevScore;
+        item.score = nextScore;
+
+        const totalDelta = affectTotal ? delta : 0;
         if (affectTotal) {
           item.totalScore = (Number(item.totalScore) || 0) + delta;
         }
 
+        const cappedOnlyTotal = (type === 'student' && !inStampMode && delta > 0 && actualScoreDelta === 0);
         const reason = customLabel || (inStampMode
           ? (delta < 0 ? '💮 吸印扣分 (不扣總分)' : '💮 吸印微調 (不改總分)')
-          : (delta > 0 ? '加分' : '扣分'));
+          : (cappedOnlyTotal ? '加分 (吸印已滿10，只加總分)' : (delta > 0 ? '加分' : '扣分')));
 
         const logEntry = {
           id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -1456,7 +1802,17 @@
         cls.history.unshift(logEntry);
         if (cls.history.length > 200) cls.history.pop();
 
-        undoStack.push({ kind: 'single', classId: cls.id, type, id, delta, affectTotal, historyId: logEntry.id });
+        undoStack.push({
+          kind: 'single',
+          classId: cls.id,
+          type,
+          id,
+          delta,
+          scoreDelta: actualScoreDelta,
+          totalDelta: totalDelta,
+          affectTotal,
+          historyId: logEntry.id
+        });
         if (undoStack.length > 40) undoStack.shift();
 
         playTone(inStampMode ? 'stamp' : (delta > 0 ? 'plus' : 'minus'));
@@ -1509,15 +1865,19 @@
           totalAfter: null
         };
 
+        const scoreDeltas = {};
         list.forEach((item) => {
-          item.score += delta;
+          const prev = Number(item.score) || 0;
+          const next = (type === 'student' && delta > 0) ? Math.min(10, prev + delta) : (prev + delta);
+          scoreDeltas[item.id] = next - prev;
+          item.score = next;
           if (type === 'student') item.totalScore = (Number(item.totalScore) || 0) + delta;
         });
 
         cls.history.unshift(batchLog);
         if (cls.history.length > 200) cls.history.pop();
 
-        undoStack.push({ kind: 'all', classId: cls.id, type, delta, historyId: batchLog.id });
+        undoStack.push({ kind: 'all', classId: cls.id, type, delta, scoreDeltas, historyId: batchLog.id });
         if (undoStack.length > 40) undoStack.shift();
 
         playTone('fanfare');
@@ -1537,8 +1897,10 @@
           const list = last.type === 'group' ? cls.groups : cls.students;
           const item = list.find((x) => x.id === last.id);
           if (item) {
-            item.score -= last.delta;
-            if (last.affectTotal) item.totalScore -= last.delta;
+            const sd = last.scoreDelta !== undefined ? last.scoreDelta : last.delta;
+            const td = last.totalDelta !== undefined ? last.totalDelta : (last.affectTotal ? last.delta : 0);
+            item.score -= sd;
+            if (last.type === 'student') item.totalScore -= td;
           }
         } else if (last.kind === 'swap') {
           const tmp = cls.students[last.fromIdx];
@@ -1547,7 +1909,8 @@
         } else if (last.kind === 'all') {
           const list = last.type === 'student' ? cls.students.filter((s) => s.name) : cls.groups;
           list.forEach((item) => {
-            item.score -= last.delta;
+            const sd = (last.scoreDeltas && last.scoreDeltas[item.id] !== undefined) ? last.scoreDeltas[item.id] : last.delta;
+            item.score -= sd;
             if (last.type === 'student') item.totalScore -= last.delta;
           });
         }
@@ -1581,6 +1944,8 @@
         document.getElementById('editNameModalTitle').textContent = seat.name ? '更改學生姓名' : '新增學生到此空位';
         const inp = document.getElementById('editNameInput');
         inp.value = seat.name || '';
+        const cardInp = document.getElementById('editCardNumInput');
+        if (cardInp) cardInp.value = seat.cardNum || '';
         document.getElementById('editNameModal').classList.remove('hidden');
         setTimeout(() => { inp.focus(); inp.select(); }, 30);
       }
@@ -1592,12 +1957,16 @@
         if (!seat) return;
         const newName = forcedEmpty ? '' : document.getElementById('editNameInput').value.trim();
         seat.name = newName;
+        const cardInp = document.getElementById('editCardNumInput');
+        const rawCard = cardInp ? parseInt(cardInp.value, 10) : NaN;
         if (!newName) {
+          seat.cardNum = null;
           seat.score = 0;
           seat.stamps = 0;
           seat.totalScore = 0;
           stampModeSeats.delete(seat.id);
         } else {
+          seat.cardNum = (!Number.isNaN(rawCard) && rawCard >= 1 && rawCard <= 30) ? rawCard : (seat.cardNum || null);
           ensurePokemon(seat, editingSeatIdx);
         }
         editingSeatIdx = -1;
@@ -1636,7 +2005,12 @@
           state.activeClassId = newId;
           globalStampMode = false;
           stampModeSeats.clear();
-          showToast('已新增班別「' + name + '」');
+          showToast('已新增班別「' + name + '」並同步到 Sheets');
+          saveState();
+          renderAll();
+          closeModal('classTabModal');
+          if (state.gasAutoSync && state.gasUrl) pushToGas(true);
+          return;
         }
         saveState();
         renderAll();
@@ -1656,12 +2030,14 @@
         document.getElementById('pokeInfoName').textContent = poke.stage === 0
           ? '精靈蛋'
           : ('#' + form.id + ' ' + form.name + ' (' + form.typeLabel + ')');
+        const nextProb = getNextProgressChance(poke);
+        const pctLabel = nextProb ? Math.round(nextProb.chance * 100) + '%' : '';
         document.getElementById('pokeInfoStage').textContent =
           poke.stage === 0
-            ? '全圖鑑 1,025 隻精靈隨機孵化 · 每次加分都有機會孵化！'
+            ? ('全圖鑑 1,025 隻隨機孵化 · 下次加分破蛋機率：' + pctLabel)
             : (form.isFinal
               ? '已達最終形態 · 好犀利！可以收入圖鑑並領取新精靈蛋'
-              : '階段：' + form.stageLabel + ' (' + poke.stage + '/' + form.maxStage + ') · 繼續加分有機會再進化！');
+              : ('階段：' + form.stageLabel + ' (' + poke.stage + '/' + form.maxStage + ') · 下次加分進化機率：' + pctLabel));
 
         const colSection = document.getElementById('pokeCollectedSection');
         const colList = document.getElementById('pokeCollectedList');
@@ -1828,33 +2204,42 @@
             : '';
           const swapCardTitle = seatSwapMode ? '調位模式：按住拖曳去目標座位' : '';
 
+          const isHeroFinal = poke.stage > 0 && Boolean(pokeForm.isFinal);
+          const pokeBtnLayout = isHeroFinal
+            ? 'top-0.5 right-1 z-0 w-16 h-16 sm:w-[74px] sm:h-[68px] p-1 hover:scale-105'
+            : 'top-1.5 right-1.5 z-10 w-10 h-10 sm:w-11 sm:h-11 hover:scale-110';
+          const pokeSpriteSize = isHeroFinal
+            ? 'max-w-full max-h-full w-auto h-auto'
+            : (poke.stage === 0 ? 'w-9 h-9 sm:w-10 sm:h-10' : 'max-w-[36px] max-h-[36px] sm:max-w-[40px] sm:max-h-[40px] w-auto h-auto');
+
           return `
             <div data-card-id="${seat.id}" data-seat-idx="${idx}" title="${swapCardTitle}" class="relative h-full rounded-xl border-2 ${cardTheme} ${swapCardClass} px-2 py-1.5 flex flex-col justify-between gap-1 transition-all hover:shadow-md select-none overflow-hidden">
-              <div class="flex items-center justify-between gap-1 shrink-0">
-                <div>
-                  <div class="flex items-center gap-0.5 whitespace-nowrap">
-                    <button type="button" data-action="edit-name" data-seat-idx="${idx}" title="點擊更改學生姓名" class="text-sm font-extrabold text-slate-900 hover:text-indigo-600 hover:underline underline-offset-2 whitespace-nowrap cursor-pointer text-left">${escapeHtml(seat.name)}</button>
-                    ${isLeader && !inStamp ? '<span class="text-[11px] shrink-0" title="累積總分領先">👑</span>' : ''}
-                  </div>
-                  <div class="flex items-baseline gap-1 mt-0.5">
-                    <span class="text-xl sm:text-2xl font-black leading-none tracking-tight ${inStamp ? 'text-yellow-950' : 'text-slate-700'}" title="累積總分（吸印不會扣除）">${seat.totalScore}</span>
-                    ${showRanks && seat.totalScore > 0 ? `<span class="text-[10px] font-extrabold px-1 rounded bg-indigo-50 text-indigo-700">#${rankNum}</span>` : ''}
-                    ${inStamp ? '<span class="text-[10px] font-extrabold text-yellow-900 bg-yellow-300/80 px-1 rounded">吸印中</span>' : ''}
-                  </div>
-                </div>
+              <!-- Pokémon slot: normal compact size for egg/early stages, large hero size for Final Evolution -->
+              <button type="button" data-action="poke-info" data-id="${seat.id}" data-poke-visual="${seat.id}" title="${escapeHtml(pokeForm.name)}${poke.stage > 0 ? '（點擊查看 / 長按重置成蛋）' : '（點擊查看機率）'}" class="absolute ${pokeBtnLayout} rounded-xl flex items-center justify-center active:scale-95 transition-transform cursor-pointer">
+                ${getPokemonSpriteHtml(poke, pokeSpriteSize, idleDelay)}
+              </button>
 
-                <button type="button" data-action="poke-info" data-id="${seat.id}" data-poke-visual="${seat.id}" title="${escapeHtml(pokeForm.name)}（點擊查看精靈）" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-transform cursor-pointer">
-                  ${getPokemonSpriteHtml(poke, 'w-9 h-9 sm:w-10 sm:h-10', idleDelay)}
-                </button>
+              <!-- Top-left: Full Name + Big Total Score -->
+              <div class="relative z-10 pointer-events-none shrink-0 pr-16">
+                <div class="inline-flex items-center gap-0.5 whitespace-nowrap bg-white/85 backdrop-blur-[1px] rounded-md pr-1 pointer-events-auto">
+                  <button type="button" data-action="edit-name" data-seat-idx="${idx}" title="點擊更改學生姓名" class="text-sm font-extrabold text-slate-900 hover:text-indigo-600 hover:underline underline-offset-2 whitespace-nowrap cursor-pointer text-left">${escapeHtml(seat.name)}</button>
+                  ${isLeader && !inStamp ? '<span class="text-[11px] shrink-0" title="累積總分領先">👑</span>' : ''}
+                </div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="text-2xl sm:text-[26px] font-black leading-none tracking-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.95)] ${inStamp ? 'text-yellow-950' : 'text-slate-800'}" title="累積總分（吸印不會扣除）">${seat.totalScore}</span>
+                  ${showRanks && seat.totalScore > 0 ? `<span class="text-[10px] font-extrabold px-1 rounded bg-indigo-50 text-indigo-700">#${rankNum}</span>` : ''}
+                  ${inStamp ? '<span class="text-[10px] font-extrabold text-yellow-900 bg-yellow-300/90 px-1 rounded">吸印中</span>' : ''}
+                </div>
               </div>
 
-              <div class="flex-1 min-h-[42px] flex items-stretch gap-1.5">
-                <div class="flex-1 p-1 rounded-lg border grid grid-cols-5 grid-rows-2 gap-1 ${inStamp ? 'bg-yellow-50/70 border-yellow-300' : 'bg-slate-50 border-slate-200/80'}">
+              <!-- Bottom: 10-cell grid (left) + +/- buttons (right), floating cleanly above Pokémon base -->
+              <div class="relative z-10 flex-1 min-h-[42px] max-h-[54px] flex items-stretch gap-1.5 mt-auto">
+                <div class="flex-1 p-1 rounded-lg border shadow-xs grid grid-cols-5 grid-rows-2 gap-1 ${inStamp ? 'bg-yellow-50/95 border-yellow-300' : 'bg-white/95 border-slate-200/90'}">
                   ${cellsHtml}
                 </div>
                 <div class="w-9 shrink-0 grid grid-rows-2 gap-1">
-                  <button type="button" data-action="score" data-type="student" data-id="${seat.id}" data-delta="1" class="rounded-md font-extrabold text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all cursor-pointer flex items-center justify-center">+1</button>
-                  <button type="button" data-action="score" data-type="student" data-id="${seat.id}" data-delta="-1" class="rounded-md font-extrabold text-[11px] active:scale-95 transition-all cursor-pointer flex items-center justify-center ${inStamp ? 'bg-yellow-500 hover:bg-yellow-600 text-white shadow-xs' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70'}">-1</button>
+                  <button type="button" data-action="score" data-type="student" data-id="${seat.id}" data-delta="1" class="rounded-md font-black text-sm leading-none bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center">+</button>
+                  <button type="button" data-action="score" data-type="student" data-id="${seat.id}" data-delta="-1" class="rounded-md font-black text-sm leading-none shadow-xs active:scale-95 transition-all cursor-pointer flex items-center justify-center ${inStamp ? 'bg-yellow-500 hover:bg-yellow-600 text-white' : 'bg-rose-50/95 hover:bg-rose-100 text-rose-700 border border-rose-200/80'}">-</button>
                 </div>
               </div>
             </div>
@@ -3023,6 +3408,533 @@
         fireConfetti();
       }
 
+      // === Plickers-Style 4-Orientation Marker Scanner & Collector ===
+      const PLICKERS_CODES = [
+        63, 207, 243, 252, 343, 363, 381, 411, 423, 446,
+        603, 615, 638, 663, 683, 701, 783, 821, 826, 860,
+        883, 940, 963, 973, 982, 1002, 1008, 1023, 1117, 1143
+      ];
+      // Rotation CW: 0 -> A top, 1 (90° CW) -> D top, 2 (180°) -> C top, 3 (270° CW / 90° CCW) -> B top
+      const ROT_TO_ANSWER = ['A', 'D', 'C', 'B'];
+
+      function rot90Bits(grid) {
+        let out = 0;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            const bit = (grid >> (r * 4 + c)) & 1;
+            const nr = c, nc = 3 - r;
+            out |= (bit << (nr * 4 + nc));
+          }
+        }
+        return out;
+      }
+
+      const PLICKERS_LOOKUP = PLICKERS_CODES.map((code, idx) => {
+        const r0 = code;
+        const r1 = rot90Bits(r0);
+        const r2 = rot90Bits(r1);
+        const r3 = rot90Bits(r2);
+        return { cardNum: idx + 1, rots: [r0, r1, r2, r3] };
+      });
+
+      function popcount16(x) {
+        let n = x & 0xffff, c = 0;
+        while (n) { n &= n - 1; c++; }
+        return c;
+      }
+
+      function decodePlickersBits(bits16) {
+        let best = null;
+        let bestDist = 2; // Allow up to 1-bit error (min Hamming distance across all 120 rotations >= 3)
+        for (let i = 0; i < PLICKERS_LOOKUP.length; i++) {
+          const entry = PLICKERS_LOOKUP[i];
+          for (let rot = 0; rot < 4; rot++) {
+            const d = popcount16(bits16 ^ entry.rots[rot]);
+            if (d < bestDist) {
+              bestDist = d;
+              best = { cardNum: entry.cardNum, ans: ROT_TO_ANSWER[rot], dist: d };
+              if (d === 0) return best;
+            }
+          }
+        }
+        return best;
+      }
+
+      function buildPlickersCardSvg(cardNum, studentName) {
+        const code = PLICKERS_CODES[(cardNum - 1) % PLICKERS_CODES.length];
+        let rects = '';
+        // 6x6 marker: outer ring is black (0), inner 4x4 bits: 1 = white, 0 = black
+        const cell = 24;
+        const offset = 58;
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 6; c++) {
+            let isWhite = false;
+            if (r >= 1 && r <= 4 && c >= 1 && c <= 4) {
+              const bitIdx = (r - 1) * 4 + (c - 1);
+              isWhite = Boolean((code >> bitIdx) & 1);
+            }
+            if (!isWhite) {
+              rects += `<rect x="${offset + c * cell}" y="${offset + r * cell}" width="${cell + 0.4}" height="${cell + 0.4}" fill="#0f172a"/>`;
+            }
+          }
+        }
+        return `
+          <svg viewBox="0 0 260 260" class="w-full max-w-[240px] h-auto mx-auto bg-white rounded-xl border border-slate-300">
+            <rect x="0" y="0" width="260" height="260" fill="#ffffff"/>
+            <!-- Card number in corners -->
+            <text x="16" y="24" font-size="13" font-weight="800" fill="#64748b">#${cardNum}</text>
+            <text x="244" y="24" font-size="12" font-weight="700" fill="#64748b" text-anchor="end">${escapeHtml(studentName || '')}</text>
+            <!-- A / B / C / D edges -->
+            <text x="130" y="34" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle">A</text>
+            <text x="234" y="138" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(90 234 130)">B</text>
+            <text x="130" y="246" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(180 130 236)">C</text>
+            <text x="26" y="138" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(-90 26 130)">D</text>
+            <!-- 6x6 High-Contrast Fiducial Marker -->
+            ${rects}
+          </svg>
+        `;
+      }
+
+      // Pure-JS real-time square marker detector (works on any rear/front webcam frame)
+      function detectPlickersMarkersInFrame(imgData) {
+        const W = imgData.width, H = imgData.height, d = imgData.data;
+        const N = W * H;
+        const gray = new Uint8Array(N);
+        for (let i = 0, p = 0; i < N; i++, p += 4) {
+          gray[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+        }
+
+        // Integral image for fast adaptive threshold
+        const integ = new Int32Array((W + 1) * (H + 1));
+        for (let y = 0; y < H; y++) {
+          let rowSum = 0;
+          const yOff = y * W;
+          const iRow = (y + 1) * (W + 1);
+          const pRow = y * (W + 1);
+          for (let x = 0; x < W; x++) {
+            rowSum += gray[yOff + x];
+            integ[iRow + x + 1] = integ[pRow + x + 1] + rowSum;
+          }
+        }
+
+        const bin = new Uint8Array(N); // 1 = dark, 0 = light
+        const half = Math.max(7, Math.floor(Math.min(W, H) / 28));
+        for (let y = 0; y < H; y++) {
+          const y1 = Math.max(0, y - half), y2 = Math.min(H - 1, y + half);
+          const r1 = y1 * (W + 1), r2 = (y2 + 1) * (W + 1);
+          for (let x = 0; x < W; x++) {
+            const x1 = Math.max(0, x - half), x2 = Math.min(W - 1, x + half);
+            const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+            const sum = integ[r2 + x2 + 1] - integ[r1 + x2 + 1] - integ[r2 + x1] + integ[r1 + x1];
+            bin[y * W + x] = (gray[y * W + x] * area < sum * 0.86) ? 1 : 0;
+          }
+        }
+
+        // Connected components on dark pixels (downsampled step=1 flood-fill with bbox + 4 extreme corners)
+        const visited = new Uint8Array(N);
+        const queue = new Int32Array(N);
+        const detections = [];
+        const minPixels = Math.max(120, Math.floor(N * 0.0007));
+        const maxPixels = Math.floor(N * 0.25);
+
+        for (let y = 2; y < H - 2; y += 2) {
+          for (let x = 2; x < W - 2; x += 2) {
+            const startIdx = y * W + x;
+            if (!bin[startIdx] || visited[startIdx]) continue;
+
+            let head = 0, tail = 0;
+            queue[tail++] = startIdx;
+            visited[startIdx] = 1;
+
+            let count = 0;
+            let minX = x, maxX = x, minY = y, maxY = y;
+            // Track 4 extreme diagonal corners for quad approximation (TL, TR, BR, BL)
+            let tlS = 1e9, tlX = x, tlY = y;
+            let brS = -1e9, brX = x, brY = y;
+            let trD = -1e9, trX = x, trY = y;
+            let blD = 1e9, blX = x, blY = y;
+
+            while (head < tail) {
+              const idx = queue[head++];
+              const cx = idx % W;
+              const cy = (idx - cx) / W;
+              count++;
+
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+
+              const sumXY = cx + cy;
+              const diffXY = cx - cy;
+              if (sumXY < tlS) { tlS = sumXY; tlX = cx; tlY = cy; }
+              if (sumXY > brS) { brS = sumXY; brX = cx; brY = cy; }
+              if (diffXY > trD) { trD = diffXY; trX = cx; trY = cy; }
+              if (diffXY < blD) { blD = diffXY; blX = cx; blY = cy; }
+
+              if (cx > 0 && bin[idx - 1] && !visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+              if (cx < W - 1 && bin[idx + 1] && !visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+              if (cy > 0 && bin[idx - W] && !visited[idx - W]) { visited[idx - W] = 1; queue[tail++] = idx - W; }
+              if (cy < H - 1 && bin[idx + W] && !visited[idx + W]) { visited[idx + W] = 1; queue[tail++] = idx + W; }
+            }
+
+            if (count < minPixels || count > maxPixels) continue;
+            const bw = maxX - minX + 1, bh = maxY - minY + 1;
+            if (bw < 22 || bh < 22) continue;
+            const aspect = bw / bh;
+            if (aspect < 0.55 || aspect > 1.85) continue;
+
+            // Sample 6x6 grid via bilinear mapping of the 4 corners (tl, tr, br, bl)
+            let borderWhite = 0;
+            let bits16 = 0;
+            let valid = true;
+
+            for (let r = 0; r < 6 && valid; r++) {
+              const v = (r + 0.5) / 6;
+              for (let c = 0; c < 6; c++) {
+                const u = (c + 0.5) / 6;
+                const px = Math.round(
+                  (1 - u) * (1 - v) * tlX + u * (1 - v) * trX +
+                  u * v * brX + (1 - u) * v * blX
+                );
+                const py = Math.round(
+                  (1 - u) * (1 - v) * tlY + u * (1 - v) * trY +
+                  u * v * brY + (1 - u) * v * blY
+                );
+                if (px < 1 || px >= W - 1 || py < 1 || py >= H - 1) { valid = false; break; }
+
+                // 3x3 majority vote at sample point
+                let darkVotes = 0;
+                for (let oy = -1; oy <= 1; oy++) {
+                  const rowOff = (py + oy) * W + px;
+                  darkVotes += bin[rowOff - 1] + bin[rowOff] + bin[rowOff + 1];
+                }
+                const isWhite = darkVotes < 5;
+
+                if (r === 0 || r === 5 || c === 0 || c === 5) {
+                  if (isWhite) {
+                    borderWhite++;
+                    if (borderWhite > 2) { valid = false; break; }
+                  }
+                } else {
+                  if (isWhite) {
+                    bits16 |= (1 << ((r - 1) * 4 + (c - 1)));
+                  }
+                }
+              }
+            }
+
+            if (!valid) continue;
+            const decoded = decodePlickersBits(bits16);
+            if (decoded) {
+              detections.push({
+                cardNum: decoded.cardNum,
+                ans: decoded.ans,
+                corners: [{ x: tlX, y: tlY }, { x: trX, y: trY }, { x: brX, y: brY }, { x: blX, y: blY }]
+              });
+            }
+          }
+        }
+        return detections;
+      }
+
+      // Plickers UI State
+      let plickersAnswers = {}; // { seatId: 'A'|'B'|'C'|'D' }
+      let plickersCorrectAns = null;
+      let plickersStream = null;
+      let plickersScanRaf = null;
+      let plickersFacingMode = 'environment';
+      let plickersOffscreen = null;
+
+      function getPlickersStudents() {
+        const active = getActiveStudents();
+        const used = new Set(active.map((s) => Number(s.cardNum)).filter((n) => n >= 1 && n <= 30));
+        let nextFree = 1;
+        const list = active.map((s) => {
+          let num = Number(s.cardNum);
+          if (!(num >= 1 && num <= 30)) {
+            while (used.has(nextFree) && nextFree <= 30) nextFree++;
+            num = Math.min(30, nextFree);
+            used.add(num);
+          }
+          return { cardNum: num, student: s };
+        });
+        list.sort((a, b) => a.cardNum - b.cardNum);
+        return list;
+      }
+
+      function stopPlickersCamera() {
+        if (plickersScanRaf) {
+          cancelAnimationFrame(plickersScanRaf);
+          plickersScanRaf = null;
+        }
+        if (plickersStream) {
+          plickersStream.getTracks().forEach((t) => t.stop());
+          plickersStream = null;
+        }
+        const video = document.getElementById('plickersVideo');
+        if (video) video.srcObject = null;
+        document.getElementById('plickersCamPlaceholder').classList.remove('hidden');
+        document.getElementById('plickersToggleCamLabel').textContent = '開啟鏡頭掃描';
+      }
+
+      async function startPlickersCamera() {
+        const statusEl = document.getElementById('plickersCamStatus');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusEl.textContent = '⚠️ 此瀏覽器環境未支援鏡頭存取，你仍可直接喺右側手動點選學生答案。';
+          showToast('此環境無法開啟鏡頭，請直接手動點選或下載於瀏覽器開啟');
+          return;
+        }
+
+        stopPlickersCamera();
+        statusEl.textContent = '正在啟動鏡頭...';
+
+        try {
+          plickersStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: plickersFacingMode }, width: { ideal: 960 }, height: { ideal: 540 } },
+            audio: false
+          });
+          const video = document.getElementById('plickersVideo');
+          video.srcObject = plickersStream;
+          await video.play();
+
+          document.getElementById('plickersCamPlaceholder').classList.add('hidden');
+          document.getElementById('plickersToggleCamLabel').textContent = '停止掃描';
+          statusEl.textContent = '✅ 鏡頭已啟動！請對準學生舉起嘅 Plickers 卡片掃描...';
+
+          const overlay = document.getElementById('plickersOverlayCanvas');
+          const octx = overlay.getContext('2d');
+          if (!plickersOffscreen) plickersOffscreen = document.createElement('canvas');
+          const sctx = plickersOffscreen.getContext('2d', { willReadFrequently: true });
+
+          let lastScanTs = 0;
+          let cachedDetections = [];
+
+          function scanLoop(ts) {
+            if (!plickersStream) return;
+            if (video.readyState >= 2) {
+              const vw = video.videoWidth || 640;
+              const vh = video.videoHeight || 360;
+              if (overlay.width !== vw || overlay.height !== vh) {
+                overlay.width = vw;
+                overlay.height = vh;
+              }
+              octx.drawImage(video, 0, 0, vw, vh);
+
+              // Run CV detector ~8 times/sec on a 480px-wide frame for smooth performance
+              if (ts - lastScanTs > 125) {
+                lastScanTs = ts;
+                const sw = 480;
+                const sh = Math.round((vh / vw) * sw);
+                if (plickersOffscreen.width !== sw || plickersOffscreen.height !== sh) {
+                  plickersOffscreen.width = sw;
+                  plickersOffscreen.height = sh;
+                }
+                sctx.drawImage(video, 0, 0, sw, sh);
+                const imgData = sctx.getImageData(0, 0, sw, sh);
+                const dets = detectPlickersMarkersInFrame(imgData);
+                const scaleX = vw / sw, scaleY = vh / sh;
+                cachedDetections = dets.map((det) => ({
+                  cardNum: det.cardNum,
+                  ans: det.ans,
+                  corners: det.corners.map((p) => ({ x: p.x * scaleX, y: p.y * scaleY }))
+                }));
+
+                const roster = getPlickersStudents();
+                let changed = false;
+                cachedDetections.forEach((det) => {
+                  const match = roster.find((r) => r.cardNum === det.cardNum);
+                  if (match && plickersAnswers[match.student.id] !== det.ans) {
+                    plickersAnswers[match.student.id] = det.ans;
+                    changed = true;
+                  }
+                });
+                if (changed) {
+                  playTone('tick');
+                  renderPlickersUI();
+                }
+              }
+
+              // Draw live AR green boxes + student names on top of video
+              const roster = getPlickersStudents();
+              cachedDetections.forEach((det) => {
+                const match = roster.find((r) => r.cardNum === det.cardNum);
+                const pts = det.corners;
+                octx.save();
+                octx.strokeStyle = '#22c55e';
+                octx.lineWidth = 4;
+                octx.beginPath();
+                octx.moveTo(pts[0].x, pts[0].y);
+                octx.lineTo(pts[1].x, pts[1].y);
+                octx.lineTo(pts[2].x, pts[2].y);
+                octx.lineTo(pts[3].x, pts[3].y);
+                octx.closePath();
+                octx.stroke();
+
+                const label = (match ? match.student.name : ('#' + det.cardNum)) + ' : ' + det.ans;
+                octx.font = 'bold 20px sans-serif';
+                const tw = octx.measureText(label).width;
+                const lx = pts[0].x;
+                const ly = Math.max(28, pts[0].y - 10);
+                octx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                octx.fillRect(lx - 6, ly - 22, tw + 14, 28);
+                octx.fillStyle = '#4ade80';
+                octx.fillText(label, lx + 1, ly);
+                octx.restore();
+              });
+            }
+            plickersScanRaf = requestAnimationFrame(scanLoop);
+          }
+          plickersScanRaf = requestAnimationFrame(scanLoop);
+        } catch (err) {
+          statusEl.textContent = '⚠️ 無法啟動鏡頭（可能未授權或無鏡頭設備）。你仍可列印卡片或直接手動點選 A/B/C/D 答案！';
+          showToast('鏡頭未開啟，可使用手動點選答案');
+        }
+      }
+
+      function renderPlickersUI() {
+        const cls = getActiveClass();
+        const roster = getPlickersStudents();
+        document.getElementById('plickersModalTitle').textContent = cls.name + ' · Plickers 課堂掃描答題';
+
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        let collected = 0;
+        roster.forEach(({ student }) => {
+          const a = plickersAnswers[student.id];
+          if (a && counts[a] !== undefined) {
+            counts[a]++;
+            collected++;
+          }
+        });
+
+        document.getElementById('plickersCollectedCount').textContent =
+          '已收集 ' + collected + ' / ' + roster.length + ' 人';
+
+        // Stats bars
+        const colors = { A: 'bg-sky-500', B: 'bg-emerald-500', C: 'bg-amber-500', D: 'bg-rose-500' };
+        document.getElementById('plickersStatsBars').innerHTML = ['A', 'B', 'C', 'D'].map((opt) => {
+          const pct = roster.length > 0 ? Math.round((counts[opt] / roster.length) * 100) : 0;
+          const isCorrect = plickersCorrectAns === opt;
+          return `
+            <div class="flex items-center gap-2">
+              <span class="w-6 text-xs font-black ${isCorrect ? 'text-emerald-700' : 'text-slate-700'}">${opt}${isCorrect ? '✓' : ''}</span>
+              <div class="flex-1 h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${isCorrect ? 'bg-emerald-500' : colors[opt]} transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+              <span class="w-12 text-right text-xs font-bold text-slate-600">${counts[opt]} 人</span>
+            </div>
+          `;
+        }).join('');
+
+        // Student list
+        const listEl = document.getElementById('plickersStudentList');
+        listEl.innerHTML = roster.map(({ cardNum, student }) => {
+          const ans = plickersAnswers[student.id] || '';
+          const isRight = Boolean(plickersCorrectAns && ans === plickersCorrectAns);
+          const isWrong = Boolean(plickersCorrectAns && ans && ans !== plickersCorrectAns);
+          const rowTheme = isRight
+            ? 'bg-emerald-50 border-emerald-300'
+            : (isWrong ? 'bg-rose-50/50 border-rose-200' : 'bg-white border-slate-200');
+
+          const pills = ['A', 'B', 'C', 'D'].map((opt) => {
+            const active = ans === opt;
+            const btnCls = active
+              ? (isRight ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-sky-600 text-white border-sky-600')
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+            return `<button type="button" data-plickers-set="${student.id}" data-ans="${opt}" class="w-7 h-7 rounded-lg text-xs font-black border transition-colors ${btnCls}">${opt}</button>`;
+          }).join('');
+
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${rowTheme}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">#${cardNum}</span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(student.name)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">${pills}</div>
+            </div>
+          `;
+        }).join('') || '<p class="text-sm text-slate-400 col-span-2 text-center py-8">本班暫無學生</p>';
+
+        // Update Correct Answer buttons + Award buttons
+        document.querySelectorAll('.plickers-ans-btn').forEach((btn) => {
+          const active = btn.dataset.correctAns === plickersCorrectAns;
+          btn.className = 'plickers-ans-btn w-9 h-9 rounded-xl font-black text-sm border-2 transition-all ' +
+            (active ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm scale-105' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-400');
+        });
+
+        const correctCount = plickersCorrectAns ? counts[plickersCorrectAns] : 0;
+        const award1 = document.getElementById('plickersAward1Btn');
+        const award2 = document.getElementById('plickersAward2Btn');
+        award1.disabled = correctCount === 0;
+        award2.disabled = correctCount === 0;
+        award1.textContent = plickersCorrectAns
+          ? ('為答對同學 +1 分 (' + correctCount + '人)')
+          : '請先揀正確答案';
+      }
+
+      function awardPlickersWinners(pts) {
+        if (!plickersCorrectAns) return;
+        const roster = getPlickersStudents();
+        const winners = roster.filter(({ student }) => plickersAnswers[student.id] === plickersCorrectAns);
+        if (!winners.length) {
+          showToast('暫時未有同學答中 ' + plickersCorrectAns);
+          return;
+        }
+
+        winners.forEach(({ student }) => {
+          updateScore('student', student.id, pts, '📷 Plickers 答對 (' + plickersCorrectAns + ')');
+        });
+        playTone('fanfare');
+        fireConfetti();
+        showToast('🎉 已為 ' + winners.length + ' 位答對 (' + plickersCorrectAns + ') 嘅同學各加 ' + pts + ' 分！');
+        stopPlickersCamera();
+        closeModal('plickersModal');
+      }
+
+      function openPlickersPrintPreview() {
+        const cls = getActiveClass();
+        const roster = getPlickersStudents();
+        document.getElementById('plickersPrintTitle').textContent = cls.name + ' Plickers 掃描卡片（共 ' + roster.length + ' 張）';
+        document.getElementById('plickersCardsGrid').innerHTML = roster.map(({ cardNum, student }) => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col items-center shadow-xs">
+            ${buildPlickersCardSvg(cardNum, student.name)}
+            <div class="mt-2 text-xs font-extrabold text-slate-700">卡號 #${cardNum} · ${escapeHtml(student.name)}</div>
+          </div>
+        `).join('');
+        document.getElementById('plickersPrintModal').classList.remove('hidden');
+      }
+
+      function printPlickersCardsWindow() {
+        const cls = getActiveClass();
+        const roster = getPlickersStudents();
+        const cardsHtml = roster.map(({ cardNum, student }) => `
+          <div class="card-box">
+            ${buildPlickersCardSvg(cardNum, student.name)}
+            <div class="card-label">${escapeHtml(cls.name)} · 卡號 #${cardNum} · ${escapeHtml(student.name)}</div>
+          </div>
+        `).join('');
+
+        const win = window.open('', '_blank', 'width=900,height=700');
+        if (!win) {
+          showToast('瀏覽器攔截了彈出視窗，請允許彈出視窗以列印卡片');
+          return;
+        }
+        win.document.write(`<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"><title>${escapeHtml(cls.name)} Plickers 卡片</title>
+          <style>
+            body { font-family: system-ui, sans-serif; margin: 12mm; background: #fff; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+            .card-box { border: 1px dashed #94a3b8; padding: 6mm; text-align: center; page-break-inside: avoid; }
+            .card-label { margin-top: 4mm; font-size: 14px; font-weight: 800; color: #0f172a; }
+            @media print { .no-print { display: none; } }
+          </style></head><body>
+          <div class="no-print" style="margin-bottom:12px;text-align:right;">
+            <button onclick="window.print()" style="padding:8px 16px;font-weight:bold;background:#4f46e5;color:#fff;border:none;border-radius:8px;cursor:pointer;">立即列印 A4 卡片</button>
+          </div>
+          <div class="grid">${cardsHtml}</div>
+          </body></html>`);
+        win.document.close();
+      }
+
       function bindEvents() {
         document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -3250,6 +4162,60 @@
         document.getElementById('editTitleBtn').addEventListener('click', () => openSettingsModal('data'));
         document.getElementById('openSettingsBtn').addEventListener('click', () => openSettingsModal('roster'));
 
+        // Plickers events
+        document.getElementById('openPlickersBtn').addEventListener('click', () => {
+          document.getElementById('plickersModal').classList.remove('hidden');
+          renderPlickersUI();
+          if (window.lucide) window.lucide.createIcons();
+        });
+        document.getElementById('closePlickersBtn').addEventListener('click', () => {
+          stopPlickersCamera();
+          closeModal('plickersModal');
+        });
+        document.getElementById('plickersToggleCamBtn').addEventListener('click', () => {
+          if (plickersStream) {
+            stopPlickersCamera();
+            document.getElementById('plickersCamStatus').textContent = '已停止掃描';
+          } else {
+            startPlickersCamera();
+          }
+        });
+        document.getElementById('plickersFlipCamBtn').addEventListener('click', () => {
+          plickersFacingMode = plickersFacingMode === 'environment' ? 'user' : 'environment';
+          if (plickersStream) startPlickersCamera();
+          else showToast('已切換為' + (plickersFacingMode === 'environment' ? '後置鏡頭' : '前置鏡頭'));
+        });
+        document.getElementById('plickersClearBtn').addEventListener('click', () => {
+          plickersAnswers = {};
+          plickersCorrectAns = null;
+          renderPlickersUI();
+          showToast('已清除本輪 Plickers 答案');
+        });
+        document.getElementById('plickersStudentList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-plickers-set]');
+          if (!btn) return;
+          const sid = btn.dataset.plickersSet;
+          const ans = btn.dataset.ans;
+          if (plickersAnswers[sid] === ans) delete plickersAnswers[sid];
+          else plickersAnswers[sid] = ans;
+          playTone('tick');
+          renderPlickersUI();
+        });
+        document.getElementById('plickersCorrectBtns').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-correct-ans]');
+          if (!btn) return;
+          plickersCorrectAns = btn.dataset.correctAns;
+          renderPlickersUI();
+        });
+        document.getElementById('plickersAward1Btn').addEventListener('click', () => awardPlickersWinners(1));
+        document.getElementById('plickersAward2Btn').addEventListener('click', () => awardPlickersWinners(2));
+        document.getElementById('plickersSyncSheetsBtn').addEventListener('click', async () => {
+          await pullFromGas(false);
+          renderPlickersUI();
+        });
+        document.getElementById('plickersPrintCardsBtn').addEventListener('click', openPlickersPrintPreview);
+        document.getElementById('plickersDoPrintBtn').addEventListener('click', printPlickersCardsWindow);
+
         document.getElementById('openPickerBtn').addEventListener('click', () => {
           setPickerScope(state.activeTab === 'groups' ? 'groups' : 'students');
           document.getElementById('pickerModal').classList.remove('hidden');
@@ -3433,8 +4399,92 @@
         });
       }
 
+      function resetSinglePokemonToEgg(seatId) {
+        const cls = getActiveClass();
+        const student = cls.students.find((s) => s.id === seatId);
+        if (!student || !student.name) return;
+        const poke = ensurePokemon(student);
+        if (poke.stage === 0) {
+          showToast(student.name + ' 已經係精靈蛋');
+          return;
+        }
+        const keepCollected = Array.isArray(poke.collected) ? poke.collected : [];
+        student.pokemon = createEggPokemon(Math.floor(Math.random() * POKEMON_LINES.length));
+        student.pokemon.collected = keepCollected;
+
+        playTone('tick');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(30); } catch (e) {}
+        }
+        saveState();
+        renderAll();
+        scheduleAutoSync();
+        refillLivePokeQueue(4);
+        showToast('🥚 已將「' + student.name + '」的精靈重置成精靈蛋');
+      }
+
+      function initPokemonLongPress() {
+        const grid = document.getElementById('seatingGrid');
+        let pressTimer = null;
+        let pressBtn = null;
+        let startX = 0;
+        let startY = 0;
+        let pointerId = null;
+
+        function cancelPress() {
+          if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+          if (pressBtn) {
+            pressBtn.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-50', 'scale-90');
+            pressBtn = null;
+          }
+          pointerId = null;
+        }
+
+        grid.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          const btn = e.target.closest('button[data-action="poke-info"]');
+          if (!btn) return;
+          const seatId = btn.dataset.id;
+          const cls = getActiveClass();
+          const student = cls.students.find((s) => s.id === seatId);
+          if (!student || !student.name) return;
+          if (ensurePokemon(student).stage === 0) return; // Already an egg
+
+          cancelPress();
+          pressBtn = btn;
+          startX = e.clientX;
+          startY = e.clientY;
+          pointerId = e.pointerId;
+          btn.classList.add('ring-2', 'ring-amber-400', 'bg-amber-50', 'scale-90');
+
+          pressTimer = setTimeout(() => {
+            suppressNextClickUntil = Date.now() + 400;
+            cancelPress();
+            resetSinglePokemonToEgg(seatId);
+          }, 650);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (pointerId === null || e.pointerId !== pointerId) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+            cancelPress();
+          }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (pointerId !== null && e.pointerId === pointerId) cancelPress();
+        });
+        window.addEventListener('pointercancel', (e) => {
+          if (pointerId !== null && e.pointerId === pointerId) cancelPress();
+        });
+      }
+
       bindEvents();
       initSeatDragAndDrop();
+      initPokemonLongPress();
       renderTimerUI();
       renderAll();
       if (state.gasAutoSync && state.gasUrl && !state.gasUrl.includes('/macros/library/')) {
