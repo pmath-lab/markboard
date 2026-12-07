@@ -490,36 +490,47 @@
     </div>
   </div>
 
-  <!-- Modal: Random Picker -->
-  <div id="pickerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 text-center">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+  <!-- Modal: Random Picker (3-Second Spinning Wheel) -->
+  <div id="pickerModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 text-center">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
           <i data-lucide="dices" class="w-5 h-5 text-amber-500"></i>
-          <span>課堂隨機抽籤</span>
+          <span>轉轉羅盤抽籤</span>
         </h3>
         <button type="button" data-close-modal="pickerModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-6 space-y-5">
+      <div class="p-4 sm:p-5 space-y-3.5">
         <div class="inline-flex bg-slate-100 p-1 rounded-xl">
           <button id="pickScopeStudents" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm">抽學生</button>
           <button id="pickScopeGroups" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600">抽小組</button>
         </div>
 
-        <div id="pickerDisplayBox" class="py-10 px-4 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 flex flex-col items-center justify-center min-h-[140px]">
-          <span id="pickerResultText" class="text-3xl sm:text-4xl font-black text-indigo-700">準備抽籤</span>
-          <span id="pickerResultSub" class="text-xs text-slate-500 mt-2">按下「開始抽籤」隨機選出對象</span>
+        <!-- Spinning Wheel Container with Fixed Top Pointer -->
+        <div id="pickerDisplayBox" class="relative flex items-center justify-center pt-3 pb-1">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none">
+            <svg width="28" height="26" viewBox="0 0 28 26">
+              <polygon points="14,25 2,2 26,2" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <canvas id="pickerWheelCanvas" width="310" height="310" class="w-[270px] h-[270px] sm:w-[300px] sm:h-[300px] rounded-full drop-shadow-md"></canvas>
         </div>
 
-        <div class="flex flex-col gap-2.5">
-          <button id="startPickBtn" type="button" class="w-full py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors text-base">
-            開始抽籤
+        <!-- Result Banner -->
+        <div class="px-3 py-2 rounded-2xl bg-indigo-50/80 border border-indigo-200/80">
+          <div id="pickerResultText" class="text-xl sm:text-2xl font-black text-indigo-700 leading-tight">準備轉動羅盤</div>
+          <div id="pickerResultSub" class="text-[11px] text-slate-500 mt-0.5">按下「開始抽籤」轉動 3 秒隨機抽出</div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button id="startPickBtn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 shadow-sm transition-colors text-sm sm:text-base">
+            🎡 開始轉動 (3秒)
           </button>
           <div id="pickerAwardRow" class="hidden grid grid-cols-2 gap-2">
-            <button id="pickerAwardPlus1" type="button" class="py-2.5 rounded-xl font-bold text-sm bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">+1 分</button>
-            <button id="pickerAwardPlus2" type="button" class="py-2.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white">+2 分</button>
+            <button id="pickerAwardPlus1" type="button" class="py-2 rounded-xl font-bold text-sm bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">+1 分</button>
+            <button id="pickerAwardPlus2" type="button" class="py-2 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white">+2 分</button>
           </div>
         </div>
       </div>
@@ -787,6 +798,14 @@
             <button id="plickersFlipCamBtn" type="button" title="切換前後鏡頭" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             </button>
+            <button id="plickersMirrorBtn" type="button" title="左右鏡像（用電腦/前置鏡頭測試時可開啟）" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors">
+              鏡像
+            </button>
+            <div class="inline-flex items-center bg-white border border-slate-200 rounded-xl p-0.5" title="變焦放大（5米定點遠距掃描用）">
+              <button type="button" data-plickers-zoom="1" class="plickers-zoom-btn px-2 py-1.5 rounded-lg text-[11px] font-extrabold bg-sky-600 text-white">1×</button>
+              <button type="button" data-plickers-zoom="1.5" class="plickers-zoom-btn px-2 py-1.5 rounded-lg text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">1.5×</button>
+              <button type="button" data-plickers-zoom="2" class="plickers-zoom-btn px-2 py-1.5 rounded-lg text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">2×</button>
+            </div>
           </div>
           <p id="plickersCamStatus" class="text-[11px] text-slate-500 min-h-[16px]"></p>
 
@@ -843,7 +862,11 @@
           <h3 id="plickersPrintTitle" class="text-base font-extrabold text-slate-900">本班 Plickers 掃描卡片（A4 列印用）</h3>
           <p class="text-xs text-slate-500">每張卡四邊標示 A / B / C / D，學生將所選答案轉到最上方舉起即可掃描</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-100 p-0.5 rounded-xl">
+            <button id="plickersPrintLargeBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-xs">A4 遠距大卡 (每頁1張・5-8米)</button>
+            <button id="plickersPrintHalfBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600">雙卡 (每頁2張)</button>
+          </div>
           <button id="plickersDoPrintBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span>開啟列印視窗</span>
@@ -1186,7 +1209,9 @@
       let stampModeSeats = new Set();
 
       let pickerScope = 'students';
-      let pickerInterval = null;
+      let pickerRafId = null;
+      let pickerWheelAngle = 0;
+      let pickerSpinning = false;
       let lastPickedItem = null;
 
       let timerTotalSeconds = 180;
@@ -2502,8 +2527,117 @@
         }, 1000);
       }
 
-      // Picker Helpers
+      // Spinning Wheel Picker Helpers (3-Second Compass/Wheel)
+      const WHEEL_COLORS = [
+        '#6366f1', '#10b981', '#f59e0b', '#ec4899',
+        '#0ea5e9', '#8b5cf6', '#f97316', '#14b8a6'
+      ];
+
+      function getPickerPool() {
+        const cls = getActiveClass();
+        return pickerScope === 'groups' ? cls.groups : getActiveStudents();
+      }
+
+      function stopPickerSpin() {
+        if (pickerRafId) {
+          cancelAnimationFrame(pickerRafId);
+          pickerRafId = null;
+        }
+        pickerSpinning = false;
+        const btn = document.getElementById('startPickBtn');
+        if (btn) btn.disabled = false;
+      }
+
+      function drawPickerWheel(angleRad, highlightIdx) {
+        const canvas = document.getElementById('pickerWheelCanvas');
+        if (!canvas) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cssSize = 300;
+        if (canvas.width !== cssSize * dpr || canvas.height !== cssSize * dpr) {
+          canvas.width = cssSize * dpr;
+          canvas.height = cssSize * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, cssSize, cssSize);
+
+        const cx = cssSize / 2, cy = cssSize / 2, r = cssSize / 2 - 6;
+        const pool = getPickerPool();
+
+        if (!pool.length) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fill();
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('暫無名單', cx, cy);
+          ctx.restore();
+          return;
+        }
+
+        const n = pool.length;
+        const arc = (Math.PI * 2) / n;
+
+        // Draw wheel slices
+        for (let i = 0; i < n; i++) {
+          const startA = angleRad + i * arc;
+          const endA = startA + arc;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, startA, endA);
+          ctx.closePath();
+          ctx.fillStyle = (highlightIdx === i) ? '#facc15' : WHEEL_COLORS[i % WHEEL_COLORS.length];
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = n > 20 ? 1.2 : 2;
+          ctx.stroke();
+
+          // Radial label
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startA + arc / 2);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = (highlightIdx === i) ? '#1e293b' : '#ffffff';
+          const fontSize = n > 22 ? 10.5 : (n > 12 ? 12 : 14);
+          ctx.font = '800 ' + fontSize + 'px "Noto Sans TC", sans-serif';
+          const label = String(pool[i].name || '').slice(0, 5);
+          ctx.fillText(label, r - 10, 0);
+          ctx.restore();
+        }
+
+        // Outer rim ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Center compass hub
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#4f46e5';
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('GO', cx, cy + 0.5);
+
+        ctx.restore();
+      }
+
       function setPickerScope(scope) {
+        stopPickerSpin();
         pickerScope = scope;
         const gBtn = document.getElementById('pickScopeGroups');
         const sBtn = document.getElementById('pickScopeStudents');
@@ -2511,48 +2645,87 @@
         sBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold ' + (scope === 'students' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600');
         lastPickedItem = null;
         document.getElementById('pickerAwardRow').classList.add('hidden');
-        document.getElementById('pickerResultText').textContent = '準備抽籤';
-        document.getElementById('pickerResultSub').textContent = scope === 'groups' ? '將由所有小組中隨機抽出' : '將由本班座位表學生中隨機抽出';
+        document.getElementById('pickerResultText').textContent = '準備轉動羅盤';
+        document.getElementById('pickerResultSub').textContent = scope === 'groups' ? '按下開始轉動 3 秒由所有小組中抽出' : '按下開始轉動 3 秒由本班學生中抽出';
+        drawPickerWheel(pickerWheelAngle, -1);
       }
 
       function startRandomPick() {
-        const cls = getActiveClass();
-        const pool = pickerScope === 'groups' ? cls.groups : getActiveStudents();
+        const pool = getPickerPool();
         if (!pool.length) {
           showToast('本班名單為空，請先點擊空位或設定新增名單');
           return;
         }
-        if (pickerInterval) clearInterval(pickerInterval);
+        if (pickerSpinning) return;
 
-        const box = document.getElementById('pickerDisplayBox');
-        const textEl = document.getElementById('pickerResultText');
-        const subEl = document.getElementById('pickerResultSub');
-        const awardRow = document.getElementById('pickerAwardRow');
+        stopPickerSpin();
+        pickerSpinning = true;
+        document.getElementById('startPickBtn').disabled = true;
+        document.getElementById('pickerAwardRow').classList.add('hidden');
+        document.getElementById('pickerResultText').textContent = '羅盤轉動中...';
+        document.getElementById('pickerResultSub').textContent = '3 秒後揭曉結果！';
 
-        awardRow.classList.add('hidden');
-        box.classList.add('picker-highlight');
-        subEl.textContent = '抽籤中...';
+        const n = pool.length;
+        const arc = (Math.PI * 2) / n;
+        const winIdx = Math.floor(Math.random() * n);
 
-        let steps = 0;
-        pickerInterval = setInterval(() => {
-          const rand = pool[Math.floor(Math.random() * pool.length)];
-          textEl.textContent = rand.name;
-          playTone('tick');
-          steps += 1;
-          if (steps >= 18) {
-            clearInterval(pickerInterval);
-            pickerInterval = null;
-            box.classList.remove('picker-highlight');
+        // Pointer is at 12 o'clock (-Math.PI / 2).
+        // Slice winIdx spans [angle + winIdx*arc, angle + (winIdx+1)*arc].
+        // Align slice center (+ slight jitter) directly under -Math.PI/2 after 5-7 full spins!
+        const jitter = (Math.random() - 0.5) * arc * 0.55;
+        const desiredMod = (-Math.PI / 2 - (winIdx + 0.5) * arc + jitter);
+        const startAngle = pickerWheelAngle;
+        const twoPi = Math.PI * 2;
+        const currentMod = ((startAngle % twoPi) + twoPi) % twoPi;
+        const targetMod = ((desiredMod % twoPi) + twoPi) % twoPi;
+        let deltaMod = targetMod - currentMod;
+        if (deltaMod <= 0) deltaMod += twoPi;
+        const extraSpins = (5 + Math.floor(Math.random() * 3)) * twoPi;
+        const totalDelta = extraSpins + deltaMod;
+
+        const durationMs = 3000; // Exactly 3 seconds!
+        const t0 = performance.now();
+        let lastSliceUnderPointer = -1;
+
+        function animateSpin(now) {
+          if (!pickerSpinning) return;
+          const elapsed = now - t0;
+          const t = Math.min(1, elapsed / durationMs);
+          // Smooth quartic ease-out
+          const eased = 1 - Math.pow(1 - t, 4);
+          pickerWheelAngle = startAngle + totalDelta * eased;
+
+          // Determine which slice is currently under the top pointer (-PI/2) for live tick sound & name preview
+          const rel = (((-Math.PI / 2 - pickerWheelAngle) % twoPi) + twoPi) % twoPi;
+          const curIdx = Math.floor(rel / arc) % n;
+          if (curIdx !== lastSliceUnderPointer) {
+            lastSliceUnderPointer = curIdx;
+            playTone('tick');
+            document.getElementById('pickerResultText').textContent = pool[curIdx].name;
+          }
+
+          drawPickerWheel(pickerWheelAngle, t >= 1 ? winIdx : -1);
+
+          if (t < 1) {
+            pickerRafId = requestAnimationFrame(animateSpin);
+          } else {
+            pickerRafId = null;
+            pickerSpinning = false;
+            document.getElementById('startPickBtn').disabled = false;
+            const winner = pool[winIdx];
             lastPickedItem = {
               type: pickerScope === 'groups' ? 'group' : 'student',
-              id: rand.id,
-              name: rand.name
+              id: winner.id,
+              name: winner.name
             };
-            subEl.textContent = '恭喜抽中！可直接為佢哋加分';
-            awardRow.classList.remove('hidden');
+            document.getElementById('pickerResultText').textContent = '🎉 ' + winner.name;
+            document.getElementById('pickerResultSub').textContent = '恭喜抽中！可直接為佢哋加分';
+            document.getElementById('pickerAwardRow').classList.remove('hidden');
             playTone('fanfare');
+            fireConfetti();
           }
-        }, 75);
+        }
+        pickerRafId = requestAnimationFrame(animateSpin);
       }
 
       function openWinnerModal() {
@@ -3463,9 +3636,9 @@
       function buildPlickersCardSvg(cardNum, studentName) {
         const code = PLICKERS_CODES[(cardNum - 1) % PLICKERS_CODES.length];
         let rects = '';
-        // 6x6 marker: outer ring is black (0), inner 4x4 bits: 1 = white, 0 = black
-        const cell = 24;
-        const offset = 58;
+        // Large high-contrast 6x6 marker (180x180 inside 260x260) for 5-8m long-range scanning!
+        const cell = 30;
+        const offset = 40;
         for (let r = 0; r < 6; r++) {
           for (let c = 0; c < 6; c++) {
             let isWhite = false;
@@ -3474,28 +3647,25 @@
               isWhite = Boolean((code >> bitIdx) & 1);
             }
             if (!isWhite) {
-              rects += `<rect x="${offset + c * cell}" y="${offset + r * cell}" width="${cell + 0.4}" height="${cell + 0.4}" fill="#0f172a"/>`;
+              rects += `<rect x="${offset + c * cell}" y="${offset + r * cell}" width="${cell + 0.5}" height="${cell + 0.5}" fill="#000000"/>`;
             }
           }
         }
         return `
-          <svg viewBox="0 0 260 260" class="w-full max-w-[240px] h-auto mx-auto bg-white rounded-xl border border-slate-300">
+          <svg viewBox="0 0 260 260" class="w-full h-auto mx-auto bg-white rounded-xl border border-slate-300">
             <rect x="0" y="0" width="260" height="260" fill="#ffffff"/>
-            <!-- Card number in corners -->
-            <text x="16" y="24" font-size="13" font-weight="800" fill="#64748b">#${cardNum}</text>
-            <text x="244" y="24" font-size="12" font-weight="700" fill="#64748b" text-anchor="end">${escapeHtml(studentName || '')}</text>
-            <!-- A / B / C / D edges -->
-            <text x="130" y="34" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle">A</text>
-            <text x="234" y="138" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(90 234 130)">B</text>
-            <text x="130" y="246" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(180 130 236)">C</text>
-            <text x="26" y="138" font-size="26" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(-90 26 130)">D</text>
-            <!-- 6x6 High-Contrast Fiducial Marker -->
+            <text x="12" y="20" font-size="12" font-weight="800" fill="#64748b">#${cardNum}</text>
+            <text x="248" y="20" font-size="11" font-weight="700" fill="#64748b" text-anchor="end">${escapeHtml(studentName || '')}</text>
+            <text x="130" y="27" font-size="24" font-weight="900" fill="#0f172a" text-anchor="middle">A</text>
+            <text x="241" y="138" font-size="24" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(90 241 130)">B</text>
+            <text x="130" y="250" font-size="24" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(180 130 242)">C</text>
+            <text x="19" y="138" font-size="24" font-weight="900" fill="#0f172a" text-anchor="middle" transform="rotate(-90 19 130)">D</text>
             ${rects}
           </svg>
         `;
       }
 
-      // Pure-JS real-time square marker detector (works on any rear/front webcam frame)
+      // Long-range V3 multi-card detector (scans 16px-300px markers simultaneously for 5-7m fixed-point classroom scanning)
       function detectPlickersMarkersInFrame(imgData) {
         const W = imgData.width, H = imgData.height, d = imgData.data;
         const N = W * H;
@@ -3504,21 +3674,18 @@
           gray[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
         }
 
-        // Integral image for fast adaptive threshold
         const integ = new Int32Array((W + 1) * (H + 1));
         for (let y = 0; y < H; y++) {
           let rowSum = 0;
-          const yOff = y * W;
-          const iRow = (y + 1) * (W + 1);
-          const pRow = y * (W + 1);
+          const yOff = y * W, iRow = (y + 1) * (W + 1), pRow = y * (W + 1);
           for (let x = 0; x < W; x++) {
             rowSum += gray[yOff + x];
             integ[iRow + x + 1] = integ[pRow + x + 1] + rowSum;
           }
         }
 
-        const bin = new Uint8Array(N); // 1 = dark, 0 = light
-        const half = Math.max(7, Math.floor(Math.min(W, H) / 28));
+        const bin = new Uint8Array(N);
+        const half = Math.max(22, Math.floor(Math.min(W, H) / 14));
         for (let y = 0; y < H; y++) {
           const y1 = Math.max(0, y - half), y2 = Math.min(H - 1, y + half);
           const r1 = y1 * (W + 1), r2 = (y2 + 1) * (W + 1);
@@ -3530,12 +3697,11 @@
           }
         }
 
-        // Connected components on dark pixels (downsampled step=1 flood-fill with bbox + 4 extreme corners)
         const visited = new Uint8Array(N);
         const queue = new Int32Array(N);
         const detections = [];
-        const minPixels = Math.max(120, Math.floor(N * 0.0007));
-        const maxPixels = Math.floor(N * 0.25);
+        const minPixels = 45; // Detects markers as small as ~16x16px (5-7m away!)
+        const maxPixels = Math.floor(N * 0.35);
 
         for (let y = 2; y < H - 2; y += 2) {
           for (let x = 2; x < W - 2; x += 2) {
@@ -3546,92 +3712,119 @@
             queue[tail++] = startIdx;
             visited[startIdx] = 1;
 
-            let count = 0;
+            let count = 0, sumX = 0, sumY = 0;
             let minX = x, maxX = x, minY = y, maxY = y;
-            // Track 4 extreme diagonal corners for quad approximation (TL, TR, BR, BL)
-            let tlS = 1e9, tlX = x, tlY = y;
-            let brS = -1e9, brX = x, brY = y;
-            let trD = -1e9, trX = x, trY = y;
-            let blD = 1e9, blX = x, blY = y;
+            const borderPts = [];
 
             while (head < tail) {
               const idx = queue[head++];
               const cx = idx % W;
               const cy = (idx - cx) / W;
               count++;
-
+              sumX += cx; sumY += cy;
               if (cx < minX) minX = cx;
               if (cx > maxX) maxX = cx;
               if (cy < minY) minY = cy;
               if (cy > maxY) maxY = cy;
 
-              const sumXY = cx + cy;
-              const diffXY = cx - cy;
-              if (sumXY < tlS) { tlS = sumXY; tlX = cx; tlY = cy; }
-              if (sumXY > brS) { brS = sumXY; brX = cx; brY = cy; }
-              if (diffXY > trD) { trD = diffXY; trX = cx; trY = cy; }
-              if (diffXY < blD) { blD = diffXY; blX = cx; blY = cy; }
-
-              if (cx > 0 && bin[idx - 1] && !visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
-              if (cx < W - 1 && bin[idx + 1] && !visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
-              if (cy > 0 && bin[idx - W] && !visited[idx - W]) { visited[idx - W] = 1; queue[tail++] = idx - W; }
-              if (cy < H - 1 && bin[idx + W] && !visited[idx + W]) { visited[idx + W] = 1; queue[tail++] = idx + W; }
+              let isEdge = false;
+              if (cx > 0) { if (bin[idx - 1]) { if (!visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; } } else isEdge = true; } else isEdge = true;
+              if (cx < W - 1) { if (bin[idx + 1]) { if (!visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; } } else isEdge = true; } else isEdge = true;
+              if (cy > 0) { if (bin[idx - W]) { if (!visited[idx - W]) { visited[idx - W] = 1; queue[tail++] = idx - W; } } else isEdge = true; } else isEdge = true;
+              if (cy < H - 1) { if (bin[idx + W]) { if (!visited[idx + W]) { visited[idx + W] = 1; queue[tail++] = idx + W; } } else isEdge = true; } else isEdge = true;
+              if (isEdge) borderPts.push(cx, cy);
             }
 
-            if (count < minPixels || count > maxPixels) continue;
+            if (count < minPixels || count > maxPixels || borderPts.length < 24) continue;
             const bw = maxX - minX + 1, bh = maxY - minY + 1;
-            if (bw < 22 || bh < 22) continue;
+            if (bw < 15 || bh < 15) continue;
             const aspect = bw / bh;
-            if (aspect < 0.55 || aspect > 1.85) continue;
+            if (aspect < 0.48 || aspect > 2.1) continue;
 
-            // Sample 6x6 grid via bilinear mapping of the 4 corners (tl, tr, br, bl)
-            let borderWhite = 0;
-            let bits16 = 0;
-            let valid = true;
+            const mx = sumX / count, my = sumY / count;
+            let c0x = mx, c0y = my, bestD = -1;
+            for (let i = 0; i < borderPts.length; i += 2) {
+              const dx = borderPts[i] - mx, dy = borderPts[i + 1] - my;
+              const dist = dx * dx + dy * dy;
+              if (dist > bestD) { bestD = dist; c0x = borderPts[i]; c0y = borderPts[i + 1]; }
+            }
+            let c2x = c0x, c2y = c0y; bestD = -1;
+            for (let i = 0; i < borderPts.length; i += 2) {
+              const dx = borderPts[i] - c0x, dy = borderPts[i + 1] - c0y;
+              const dist = dx * dx + dy * dy;
+              if (dist > bestD) { bestD = dist; c2x = borderPts[i]; c2y = borderPts[i + 1]; }
+            }
+            const vx = c2x - c0x, vy = c2y - c0y;
+            let c1x = mx, c1y = my, maxCross = -1e18;
+            let c3x = mx, c3y = my, minCross = 1e18;
+            for (let i = 0; i < borderPts.length; i += 2) {
+              const px = borderPts[i] - c0x, py = borderPts[i + 1] - c0y;
+              const cross = vx * py - vy * px;
+              if (cross > maxCross) { maxCross = cross; c1x = borderPts[i]; c1y = borderPts[i + 1]; }
+              if (cross < minCross) { minCross = cross; c3x = borderPts[i]; c3y = borderPts[i + 1]; }
+            }
 
+            const corners = [
+              { x: c0x, y: c0y }, { x: c1x, y: c1y },
+              { x: c2x, y: c2y }, { x: c3x, y: c3y }
+            ];
+            corners.sort((a, b) => Math.atan2(a.y - my, a.x - mx) - Math.atan2(b.y - my, b.x - mx));
+
+            let tlIdx = 0, bestAng = 1e18;
+            for (let i = 0; i < 4; i++) {
+              const nx = corners[(i + 1) % 4].x - corners[i].x;
+              const ny = corners[(i + 1) % 4].y - corners[i].y;
+              const ang = Math.abs(Math.atan2(ny, nx));
+              if (ang < bestAng) { bestAng = ang; tlIdx = i; }
+            }
+            const tl = corners[tlIdx], tr = corners[(tlIdx + 1) % 4], br = corners[(tlIdx + 2) % 4], bl = corners[(tlIdx + 3) % 4];
+
+            // Adaptive cell sampling: 1x1 exact center for tiny distant 5-7m cards, 3x3 average for closer cards
+            const use3x3 = Math.min(bw, bh) >= 34;
+            const cellVals = new Float32Array(36);
+            let valid = true, minVal = 255, maxVal = 0;
             for (let r = 0; r < 6 && valid; r++) {
               const v = (r + 0.5) / 6;
               for (let c = 0; c < 6; c++) {
                 const u = (c + 0.5) / 6;
-                const px = Math.round(
-                  (1 - u) * (1 - v) * tlX + u * (1 - v) * trX +
-                  u * v * brX + (1 - u) * v * blX
-                );
-                const py = Math.round(
-                  (1 - u) * (1 - v) * tlY + u * (1 - v) * trY +
-                  u * v * brY + (1 - u) * v * blY
-                );
+                const px = Math.round((1 - u) * (1 - v) * tl.x + u * (1 - v) * tr.x + u * v * br.x + (1 - u) * v * bl.x);
+                const py = Math.round((1 - u) * (1 - v) * tl.y + u * (1 - v) * tr.y + u * v * br.y + (1 - u) * v * bl.y);
                 if (px < 1 || px >= W - 1 || py < 1 || py >= H - 1) { valid = false; break; }
-
-                // 3x3 majority vote at sample point
-                let darkVotes = 0;
-                for (let oy = -1; oy <= 1; oy++) {
-                  const rowOff = (py + oy) * W + px;
-                  darkVotes += bin[rowOff - 1] + bin[rowOff] + bin[rowOff + 1];
-                }
-                const isWhite = darkVotes < 5;
-
-                if (r === 0 || r === 5 || c === 0 || c === 5) {
-                  if (isWhite) {
-                    borderWhite++;
-                    if (borderWhite > 2) { valid = false; break; }
+                let avg;
+                if (use3x3) {
+                  let s = 0;
+                  for (let oy = -1; oy <= 1; oy++) {
+                    const ro = (py + oy) * W + px;
+                    s += gray[ro - 1] + gray[ro] + gray[ro + 1];
                   }
+                  avg = s / 9;
                 } else {
-                  if (isWhite) {
-                    bits16 |= (1 << ((r - 1) * 4 + (c - 1)));
-                  }
+                  avg = gray[py * W + px];
+                }
+                cellVals[r * 6 + c] = avg;
+                if (avg < minVal) minVal = avg;
+                if (avg > maxVal) maxVal = avg;
+              }
+            }
+            if (!valid || (maxVal - minVal) < 24) continue;
+
+            const thresh = (minVal + maxVal) * 0.5;
+            let borderWhite = 0, bits16 = 0;
+            for (let r = 0; r < 6; r++) {
+              for (let c = 0; c < 6; c++) {
+                const isWhite = cellVals[r * 6 + c] > thresh;
+                if (r === 0 || r === 5 || c === 0 || c === 5) {
+                  if (isWhite) borderWhite++;
+                } else if (isWhite) {
+                  bits16 |= (1 << ((r - 1) * 4 + (c - 1)));
                 }
               }
             }
+            if (borderWhite > 2) continue;
 
-            if (!valid) continue;
             const decoded = decodePlickersBits(bits16);
             if (decoded) {
-              detections.push({
-                cardNum: decoded.cardNum,
-                ans: decoded.ans,
-                corners: [{ x: tlX, y: tlY }, { x: trX, y: trY }, { x: brX, y: brY }, { x: blX, y: blY }]
-              });
+              detections.push({ cardNum: decoded.cardNum, ans: decoded.ans, dist: decoded.dist, corners: [tl, tr, br, bl] });
             }
           }
         }
@@ -3644,6 +3837,10 @@
       let plickersStream = null;
       let plickersScanRaf = null;
       let plickersFacingMode = 'environment';
+      let plickersMirror = false;
+      let plickersZoom = 1;
+      let plickersPrintMode = 'large';
+      let plickersPendingHits = {};
       let plickersOffscreen = null;
 
       function getPlickersStudents() {
@@ -3691,16 +3888,22 @@
 
         try {
           plickersStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: plickersFacingMode }, width: { ideal: 960 }, height: { ideal: 540 } },
+            video: {
+              facingMode: { ideal: plickersFacingMode },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
             audio: false
           });
           const video = document.getElementById('plickersVideo');
           video.srcObject = plickersStream;
           await video.play();
 
+          const realW = video.videoWidth || 1280;
+          const realH = video.videoHeight || 720;
           document.getElementById('plickersCamPlaceholder').classList.add('hidden');
           document.getElementById('plickersToggleCamLabel').textContent = '停止掃描';
-          statusEl.textContent = '✅ 鏡頭已啟動！請對準學生舉起嘅 Plickers 卡片掃描...';
+          statusEl.textContent = '✅ 高解析度遠距定點掃描中 (' + realW + '×' + realH + ') · 可同時掃描 5 米外全班學生！';
 
           const overlay = document.getElementById('plickersOverlayCanvas');
           const octx = overlay.getContext('2d');
@@ -3709,43 +3912,74 @@
 
           let lastScanTs = 0;
           let cachedDetections = [];
+          plickersPendingHits = {};
+
+          function drawZoomedVideo(ctx, destW, destH, vw, vh) {
+            const z = plickersZoom || 1;
+            const cropW = vw / z;
+            const cropH = vh / z;
+            const sx = (vw - cropW) / 2;
+            const sy = (vh - cropH) / 2;
+            if (plickersMirror) {
+              ctx.save();
+              ctx.translate(destW, 0);
+              ctx.scale(-1, 1);
+              ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, destW, destH);
+              ctx.restore();
+            } else {
+              ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, destW, destH);
+            }
+          }
 
           function scanLoop(ts) {
             if (!plickersStream) return;
             if (video.readyState >= 2) {
-              const vw = video.videoWidth || 640;
-              const vh = video.videoHeight || 360;
+              const vw = video.videoWidth || 1280;
+              const vh = video.videoHeight || 720;
               if (overlay.width !== vw || overlay.height !== vh) {
                 overlay.width = vw;
                 overlay.height = vh;
               }
-              octx.drawImage(video, 0, 0, vw, vh);
+              drawZoomedVideo(octx, vw, vh, vw, vh);
 
-              // Run CV detector ~8 times/sec on a 480px-wide frame for smooth performance
-              if (ts - lastScanTs > 125) {
+              // High-resolution fixed-point scan (up to 1600px wide!) for 5-7m classroom coverage
+              if (ts - lastScanTs > 180) {
                 lastScanTs = ts;
-                const sw = 480;
+                const sw = Math.min(1600, vw);
                 const sh = Math.round((vh / vw) * sw);
                 if (plickersOffscreen.width !== sw || plickersOffscreen.height !== sh) {
                   plickersOffscreen.width = sw;
                   plickersOffscreen.height = sh;
                 }
-                sctx.drawImage(video, 0, 0, sw, sh);
+                drawZoomedVideo(sctx, sw, sh, vw, vh);
                 const imgData = sctx.getImageData(0, 0, sw, sh);
                 const dets = detectPlickersMarkersInFrame(imgData);
                 const scaleX = vw / sw, scaleY = vh / sh;
                 cachedDetections = dets.map((det) => ({
                   cardNum: det.cardNum,
                   ans: det.ans,
+                  dist: det.dist,
                   corners: det.corners.map((p) => ({ x: p.x * scaleX, y: p.y * scaleY }))
                 }));
 
                 const roster = getPlickersStudents();
+                const nowMs = Date.now();
                 let changed = false;
                 cachedDetections.forEach((det) => {
                   const match = roster.find((r) => r.cardNum === det.cardNum);
-                  if (match && plickersAnswers[match.student.id] !== det.ans) {
-                    plickersAnswers[match.student.id] = det.ans;
+                  if (!match) return;
+                  const sid = match.student.id;
+                  // Exact 0-error hits lock immediately; 1-bit noisy hits require 2 matching reads within 1.8s to prevent false positives at 5m!
+                  let confirmed = det.dist === 0;
+                  if (!confirmed) {
+                    const prev = plickersPendingHits[sid];
+                    if (prev && prev.ans === det.ans && (nowMs - prev.ts) < 1800) {
+                      confirmed = true;
+                    }
+                    plickersPendingHits[sid] = { ans: det.ans, ts: nowMs };
+                  }
+                  if (confirmed && plickersAnswers[sid] !== det.ans) {
+                    plickersAnswers[sid] = det.ans;
                     changed = true;
                   }
                 });
@@ -3914,6 +4148,7 @@
           </div>
         `).join('');
 
+        const isLarge = plickersPrintMode === 'large';
         const win = window.open('', '_blank', 'width=900,height=700');
         if (!win) {
           showToast('瀏覽器攔截了彈出視窗，請允許彈出視窗以列印卡片');
@@ -3921,14 +4156,15 @@
         }
         win.document.write(`<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"><title>${escapeHtml(cls.name)} Plickers 卡片</title>
           <style>
-            body { font-family: system-ui, sans-serif; margin: 12mm; background: #fff; }
-            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
-            .card-box { border: 1px dashed #94a3b8; padding: 6mm; text-align: center; page-break-inside: avoid; }
-            .card-label { margin-top: 4mm; font-size: 14px; font-weight: 800; color: #0f172a; }
+            body { font-family: system-ui, sans-serif; margin: ${isLarge ? '10mm' : '12mm'}; background: #fff; }
+            .grid { display: grid; grid-template-columns: ${isLarge ? '1fr' : '1fr 1fr'}; gap: 10mm; }
+            .card-box { border: 1px dashed #94a3b8; padding: ${isLarge ? '8mm' : '6mm'}; text-align: center; page-break-inside: avoid; ${isLarge ? 'page-break-after: always; max-width: 185mm; margin: 0 auto;' : ''} }
+            .card-box svg { max-width: ${isLarge ? '178mm' : '82mm'}; width: 100%; height: auto; }
+            .card-label { margin-top: 5mm; font-size: ${isLarge ? '20px' : '14px'}; font-weight: 800; color: #0f172a; }
             @media print { .no-print { display: none; } }
           </style></head><body>
           <div class="no-print" style="margin-bottom:12px;text-align:right;">
-            <button onclick="window.print()" style="padding:8px 16px;font-weight:bold;background:#4f46e5;color:#fff;border:none;border-radius:8px;cursor:pointer;">立即列印 A4 卡片</button>
+            <button onclick="window.print()" style="padding:8px 16px;font-weight:bold;background:#4f46e5;color:#fff;border:none;border-radius:8px;cursor:pointer;">立即列印 (${isLarge ? 'A4 遠距大卡・每頁1張' : '標準雙卡・每頁2張'})</button>
           </div>
           <div class="grid">${cardsHtml}</div>
           </body></html>`);
@@ -4105,9 +4341,8 @@
             const modalId = btn.dataset.closeModal;
             closeModal(modalId);
             if (modalId === 'timerModal') renderTimerUI();
-            if (modalId === 'pickerModal' && pickerInterval) {
-              clearInterval(pickerInterval);
-              pickerInterval = null;
+            if (modalId === 'pickerModal') {
+              stopPickerSpin();
             }
           });
         });
@@ -4180,6 +4415,14 @@
             startPlickersCamera();
           }
         });
+        document.getElementById('plickersMirrorBtn').addEventListener('click', () => {
+          plickersMirror = !plickersMirror;
+          const btn = document.getElementById('plickersMirrorBtn');
+          btn.className = plickersMirror
+            ? 'px-2.5 py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white border border-sky-600 transition-colors'
+            : 'px-2.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors';
+          showToast(plickersMirror ? '已開啟左右鏡像掃描' : '已關閉鏡像掃描');
+        });
         document.getElementById('plickersFlipCamBtn').addEventListener('click', () => {
           plickersFacingMode = plickersFacingMode === 'environment' ? 'user' : 'environment';
           if (plickersStream) startPlickersCamera();
@@ -4214,6 +4457,27 @@
           renderPlickersUI();
         });
         document.getElementById('plickersPrintCardsBtn').addEventListener('click', openPlickersPrintPreview);
+        document.querySelectorAll('.plickers-zoom-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            plickersZoom = parseFloat(btn.dataset.plickersZoom) || 1;
+            document.querySelectorAll('.plickers-zoom-btn').forEach((b) => {
+              const active = b === btn;
+              b.className = 'plickers-zoom-btn px-2 py-1.5 rounded-lg text-[11px] font-extrabold ' +
+                (active ? 'bg-sky-600 text-white' : 'text-slate-600 hover:bg-slate-100');
+            });
+            showToast('掃描變焦：' + plickersZoom + '×');
+          });
+        });
+        document.getElementById('plickersPrintLargeBtn').addEventListener('click', () => {
+          plickersPrintMode = 'large';
+          document.getElementById('plickersPrintLargeBtn').className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-xs';
+          document.getElementById('plickersPrintHalfBtn').className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+        });
+        document.getElementById('plickersPrintHalfBtn').addEventListener('click', () => {
+          plickersPrintMode = 'half';
+          document.getElementById('plickersPrintHalfBtn').className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-xs';
+          document.getElementById('plickersPrintLargeBtn').className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+        });
         document.getElementById('plickersDoPrintBtn').addEventListener('click', printPlickersCardsWindow);
 
         document.getElementById('openPickerBtn').addEventListener('click', () => {
@@ -4233,6 +4497,7 @@
         document.getElementById('pickScopeGroups').addEventListener('click', () => setPickerScope('groups'));
         document.getElementById('pickScopeStudents').addEventListener('click', () => setPickerScope('students'));
         document.getElementById('startPickBtn').addEventListener('click', startRandomPick);
+        document.getElementById('pickerWheelCanvas').addEventListener('click', startRandomPick);
         document.getElementById('pickerAwardPlus1').addEventListener('click', () => {
           if (!lastPickedItem) return;
           updateScore(lastPickedItem.type, lastPickedItem.id, 1, '🎲 抽籤 +1');
