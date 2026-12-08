@@ -330,6 +330,13 @@
           <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
           <span>調位中 (完成)</span>
         </button>
+        <button id="openAssignGroupsBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors">
+          <i data-lucide="users-round" class="w-3.5 h-3.5"></i>
+          <span>自由分組</span>
+        </button>
+        <button id="groupSyncMembersBtn" type="button" title="開啟後，小組加減分會自動同步加減組內每位學生的分數" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+          <span id="groupSyncMembersLabel">🔗 同步組員：關</span>
+        </button>
 
         <span id="gasStatusPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600">
           <span id="gasStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -436,6 +443,10 @@
       <div class="mt-2.5 flex items-center gap-2">
         <label for="editCardNumInput" class="text-xs font-bold text-slate-600 shrink-0">學號 / Plickers 卡號：</label>
         <input id="editCardNumInput" type="number" min="1" max="30" placeholder="1-30" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="mt-2.5 flex items-center gap-2">
+        <label for="editGroupSelect" class="text-xs font-bold text-slate-600 shrink-0">所屬組別：</label>
+        <select id="editGroupSelect" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
       </div>
       <div class="flex items-center justify-between gap-2 mt-4">
         <button id="clearSeatNameBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">設為空位</button>
@@ -880,6 +891,35 @@
     </div>
   </div>
 
+  <!-- Modal: Free Group Assignment (自由分組) -->
+  <div id="assignGroupsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[88vh] border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="assignGroupsTitle" class="text-base sm:text-lg font-extrabold text-slate-900">自由指定學生組別</h3>
+          <p class="text-xs text-slate-500">直接點選每位學生右邊的組別編號即可自由分組（唔會改動 5×6 座位表卡片外觀）</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="assignByColumnsBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">按座位直行(1-6組)</button>
+          <button id="clearAllGroupsAssignBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">清空分組</button>
+          <button type="button" data-close-modal="assignGroupsModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Group summary pills -->
+      <div id="assignGroupsSummary" class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap gap-2 shrink-0"></div>
+
+      <!-- Student list with 1-tap group buttons -->
+      <div id="assignGroupsList" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-2 content-start"></div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-white flex justify-end shrink-0">
+        <button type="button" data-close-modal="assignGroupsModal" class="px-5 py-2 rounded-xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">完成</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Winner Announcement -->
   <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 text-center">
@@ -1185,6 +1225,7 @@
           activeTab: 'students',
           sortBy: 'order',
           soundEnabled: true,
+          groupSyncToMembers: false,
           gasUrl: DEFAULT_GAS_URL,
           gasAutoSync: true,
           lastSyncTime: '',
@@ -1237,6 +1278,7 @@
             id: s.id || ('seat_' + idx),
             name: cleanName,
             cardNum: (cleanName && parsedCard > 0 && parsedCard <= 30) ? parsedCard : null,
+            groupId: cleanName ? String(s.groupId || '') : '',
             score,
             stamps,
             totalScore,
@@ -1851,6 +1893,15 @@
           if (type === 'student' && !inStampMode && Number(delta) > 0) {
             tryPokemonProgress(item, Number(delta));
           }
+          if (type === 'group' && state.groupSyncToMembers) {
+            const members = cls.students.filter((s) => s.name && s.groupId === id);
+            members.forEach((m) => {
+              const prev = Number(m.score) || 0;
+              m.score = delta > 0 ? Math.min(10, prev + delta) : (prev + delta);
+              m.totalScore = (Number(m.totalScore) || 0) + delta;
+            });
+            if (members.length) saveState();
+          }
         }
         scheduleAutoSync();
       }
@@ -1971,6 +2022,12 @@
         inp.value = seat.name || '';
         const cardInp = document.getElementById('editCardNumInput');
         if (cardInp) cardInp.value = seat.cardNum || '';
+        const grpSel = document.getElementById('editGroupSelect');
+        if (grpSel) {
+          grpSel.innerHTML = '<option value="">未分組</option>' + cls.groups.map((g) =>
+            `<option value="${escapeHtml(g.id)}" ${seat.groupId === g.id ? 'selected' : ''}>${escapeHtml(g.name)}</option>`
+          ).join('');
+        }
         document.getElementById('editNameModal').classList.remove('hidden');
         setTimeout(() => { inp.focus(); inp.select(); }, 30);
       }
@@ -1984,14 +2041,17 @@
         seat.name = newName;
         const cardInp = document.getElementById('editCardNumInput');
         const rawCard = cardInp ? parseInt(cardInp.value, 10) : NaN;
+        const grpSel = document.getElementById('editGroupSelect');
         if (!newName) {
           seat.cardNum = null;
+          seat.groupId = '';
           seat.score = 0;
           seat.stamps = 0;
           seat.totalScore = 0;
           stampModeSeats.delete(seat.id);
         } else {
           seat.cardNum = (!Number.isNaN(rawCard) && rawCard >= 1 && rawCard <= 30) ? rawCard : (seat.cardNum || null);
+          if (grpSel) seat.groupId = grpSel.value || '';
           ensurePokemon(seat, editingSeatIdx);
         }
         editingSeatIdx = -1;
@@ -2166,6 +2226,16 @@
         document.getElementById('swapModeLabel').textContent = seatSwapMode ? '完成調位' : '調位';
         document.getElementById('quickExitSwapBtn').classList.toggle('hidden', !(isStudents && seatSwapMode));
 
+        const isGroupsTab = state.activeTab === 'groups';
+        document.getElementById('openAssignGroupsBtn').classList.toggle('hidden', !isGroupsTab);
+        const syncBtn = document.getElementById('groupSyncMembersBtn');
+        syncBtn.classList.toggle('hidden', !isGroupsTab);
+        const syncOn = Boolean(state.groupSyncToMembers);
+        syncBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors ' +
+          (isGroupsTab ? '' : 'hidden ') +
+          (syncOn ? 'bg-emerald-50 border border-emerald-300 text-emerald-800' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50');
+        document.getElementById('groupSyncMembersLabel').textContent = syncOn ? '🔗 同步組員：開' : '🔗 同步組員：關';
+
 
 
         document.getElementById('undoBtn').disabled = undoStack.length === 0;
@@ -2302,8 +2372,19 @@
                 <span class="text-xs font-semibold text-slate-500 mt-1 group-hover:text-slate-700">點擊直接 +1</span>
               </button>
 
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
                 <div class="h-full ${theme.bar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+
+              <div class="mb-3.5 flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                <div class="flex flex-wrap gap-1 min-w-0">
+                  ${(() => {
+                    const members = cls.students.filter((s) => s.name && s.groupId === item.id);
+                    if (!members.length) return '<span class="text-[11px] text-slate-400">未分配組員</span>';
+                    return members.map((m) => `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">${escapeHtml(m.name)}</span>`).join('');
+                  })()}
+                </div>
+                <button type="button" data-action="open-assign-groups" title="調整組員" class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-bold text-indigo-600 hover:bg-indigo-50 transition-colors">分組</button>
               </div>
 
               <div class="grid grid-cols-3 gap-2">
@@ -4171,6 +4252,39 @@
         win.document.close();
       }
 
+      function renderAssignGroupsModal() {
+        const cls = getActiveClass();
+        const active = getActiveStudents();
+        document.getElementById('assignGroupsTitle').textContent = cls.name + ' · 自由指定學生組別';
+
+        // Summary counts per group
+        const sumEl = document.getElementById('assignGroupsSummary');
+        sumEl.innerHTML = cls.groups.map((g, idx) => {
+          const theme = GROUP_THEMES[idx % GROUP_THEMES.length];
+          const cnt = active.filter((s) => s.groupId === g.id).length;
+          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold ${theme.bg} ${theme.text} border ${theme.border}">${escapeHtml(g.name)}：<strong class="text-slate-900">${cnt}人</strong></span>`;
+        }).join('');
+
+        // Student rows with 1-tap group number buttons
+        const listEl = document.getElementById('assignGroupsList');
+        listEl.innerHTML = active.map((s) => {
+          const btns = cls.groups.map((g, idx) => {
+            const theme = GROUP_THEMES[idx % GROUP_THEMES.length];
+            const selected = s.groupId === g.id;
+            const clsStr = selected
+              ? (theme.badge + ' text-white border-transparent shadow-xs scale-105')
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+            return `<button type="button" data-assign-student="${s.id}" data-assign-group="${g.id}" title="${escapeHtml(g.name)}" class="w-7 h-7 rounded-lg text-xs font-black border transition-all ${clsStr}">${idx + 1}</button>`;
+          }).join('');
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200">
+              <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</span>
+              <div class="flex items-center gap-1 shrink-0">${btns}</div>
+            </div>
+          `;
+        }).join('') || '<p class="text-sm text-slate-400 col-span-2 text-center py-8">本班暫無學生</p>';
+      }
+
       function bindEvents() {
         document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4289,6 +4403,9 @@
               openPokeInfoModal(id);
             } else if (action === 'edit-name') {
               openEditNameModal(parseInt(btn.dataset.seatIdx, 10));
+            } else if (action === 'open-assign-groups') {
+              renderAssignGroupsModal();
+              document.getElementById('assignGroupsModal').classList.remove('hidden');
             }
           });
         });
@@ -4479,6 +4596,53 @@
           document.getElementById('plickersPrintLargeBtn').className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
         });
         document.getElementById('plickersDoPrintBtn').addEventListener('click', printPlickersCardsWindow);
+
+        // Free Group Assignment events
+        document.getElementById('openAssignGroupsBtn').addEventListener('click', () => {
+          renderAssignGroupsModal();
+          document.getElementById('assignGroupsModal').classList.remove('hidden');
+        });
+        document.getElementById('groupSyncMembersBtn').addEventListener('click', () => {
+          state.groupSyncToMembers = !state.groupSyncToMembers;
+          saveState();
+          renderHeader();
+          showToast(state.groupSyncToMembers ? '已開啟：小組加減分會同步到組內每位學生' : '已關閉：小組與個人分數獨立計算');
+        });
+        document.getElementById('assignGroupsList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-assign-student]');
+          if (!btn) return;
+          const cls = getActiveClass();
+          const st = cls.students.find((x) => x.id === btn.dataset.assignStudent);
+          if (!st) return;
+          const gid = btn.dataset.assignGroup;
+          st.groupId = (st.groupId === gid) ? '' : gid;
+          playTone('tick');
+          saveState();
+          renderAssignGroupsModal();
+          renderAll();
+        });
+        document.getElementById('assignByColumnsBtn').addEventListener('click', () => {
+          const cls = getActiveClass();
+          cls.students.forEach((s, idx) => {
+            if (!s.name) return;
+            const col = idx % 6;
+            const g = cls.groups[col % cls.groups.length];
+            s.groupId = g ? g.id : '';
+          });
+          playTone('plus');
+          saveState();
+          renderAssignGroupsModal();
+          renderAll();
+          showToast('已按 5×6 座位直行自動分配為 1–6 組');
+        });
+        document.getElementById('clearAllGroupsAssignBtn').addEventListener('click', () => {
+          const cls = getActiveClass();
+          cls.students.forEach((s) => { s.groupId = ''; });
+          saveState();
+          renderAssignGroupsModal();
+          renderAll();
+          showToast('已清空本班分組');
+        });
 
         document.getElementById('openPickerBtn').addEventListener('click', () => {
           setPickerScope(state.activeTab === 'groups' ? 'groups' : 'students');
